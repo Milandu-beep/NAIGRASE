@@ -1,0 +1,39 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { requireAdmin } from "@/lib/actions/guard";
+import { getReservations } from "@/lib/admin-data";
+import { RESERVATION_STATUS_LABEL, formatShortDateTime, toCsv } from "@/lib/utils";
+
+/** Export CSV des réservations (toutes ou d'un événement via ?event=ID). */
+export async function GET(request: NextRequest) {
+  try {
+    await requireAdmin();
+  } catch {
+    return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
+  }
+  const eventId = request.nextUrl.searchParams.get("event") ?? undefined;
+  const rows = await getReservations(eventId);
+
+  const csv = toCsv([
+    ["Nom", "WhatsApp / Téléphone", "Événement", "Places", "N° ticket", "Date de réservation", "Statut", "Entrée validée le"],
+    ...rows.map((r) => [
+      r.full_name,
+      r.whatsapp,
+      r.event_title,
+      r.places,
+      r.ticket_number,
+      formatShortDateTime(r.created_at),
+      RESERVATION_STATUS_LABEL[r.status],
+      r.used_at ? formatShortDateTime(r.used_at) : "",
+    ]),
+  ]);
+
+  const date = new Date().toISOString().slice(0, 10);
+  // BOM UTF-8 + séparateur ";" : s'ouvre correctement dans Excel (FR).
+  return new NextResponse("﻿" + csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="reservations-naigrase-${date}.csv"`,
+      "Cache-Control": "no-store",
+    },
+  });
+}
