@@ -44,7 +44,7 @@ export function NotificationsBell({ adminId }: { adminId: string }) {
       .then(({ data }) => setItems((data as Notif[]) ?? []));
 
     const channel = supabase
-      .channel(`notifs-${adminId}`)
+      .channel(`notifs-${adminId}-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "notifications", filter: `admin_id=eq.${adminId}` },

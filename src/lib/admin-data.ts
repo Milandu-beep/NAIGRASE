@@ -14,7 +14,7 @@ export async function getAdminEvents(): Promise<AdminEvent[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("events")
-    .select("*, reservations(places, status)")
+    .select("*, reservations!reservations_event_id_fkey(places, status)")
     .order("starts_at", { ascending: false });
   if (error) throw error;
   const now = Date.now();
@@ -46,7 +46,7 @@ export async function getAdminEvent(id: string): Promise<AdminEventDetail | null
   const supabase = await createClient();
   const { data } = await supabase
     .from("events")
-    .select("*, ticket_types(*), reservations(places, status, ticket_type_id)")
+    .select("*, ticket_types!ticket_types_event_id_fkey(*), reservations!reservations_event_id_fkey(places, status, ticket_type_id)")
     .eq("id", id)
     .maybeSingle();
   if (!data) return null;
@@ -74,7 +74,7 @@ export async function getReservations(eventId?: string): Promise<AdminReservatio
   const supabase = await createClient();
   let query = supabase
     .from("reservations")
-    .select("*, events(title), ticket_types(name, style)")
+    .select("*, events!reservations_event_id_fkey(title), ticket_types!reservations_ticket_type_id_fkey(name, style)")
     .order("created_at", { ascending: false })
     .limit(2000);
   if (eventId) query = query.eq("event_id", eventId);

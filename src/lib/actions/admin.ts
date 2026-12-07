@@ -207,7 +207,7 @@ export async function lookupReservation(code: string): Promise<ActionResult<Scan
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
     const query = supabase
       .from("reservations")
-      .select("id, ticket_number, full_name, whatsapp, places, status, used_at, unit_price, currency, events(title, starts_at), ticket_types(name, style)");
+      .select("id, ticket_number, full_name, whatsapp, places, status, used_at, unit_price, currency, events!reservations_event_id_fkey(title, starts_at), ticket_types!reservations_ticket_type_id_fkey(name, style)");
     const { data, error } = isUuid
       ? await query.eq("id", value).maybeSingle()
       : await query.eq("ticket_number", value.toUpperCase()).maybeSingle();
