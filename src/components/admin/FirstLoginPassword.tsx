@@ -5,9 +5,10 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Logo } from "@/components/ui/Logo";
 import { PasswordFields } from "./PasswordFields";
+import { SignOutButton } from "./SignOutButton";
 import { changeMyPassword } from "@/lib/actions/team";
 
-export function FirstLoginPassword({ name, signOut }: { name: string; signOut: () => Promise<void> }) {
+export function FirstLoginPassword({ name }: { name: string }) {
   const router = useRouter();
   const [pwd, setPwd] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -43,9 +44,9 @@ export function FirstLoginPassword({ name, signOut }: { name: string; signOut: (
             </Button>
           </form>
         </div>
-        <form action={signOut} className="mt-4 text-center">
-          <button className="text-sm font-semibold text-ink-soft hover:text-ink">Se déconnecter</button>
-        </form>
+        <div className="mt-4 text-center">
+          <SignOutButton className="text-sm font-semibold text-ink-soft hover:text-ink">Se déconnecter</SignOutButton>
+        </div>
       </div>
     </main>
   );

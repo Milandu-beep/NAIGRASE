@@ -1,0 +1,43 @@
+
+> naigrase@0.1.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 26ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 872ms
+  Running TypeScript ...
+  Finished TypeScript in 1772ms ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/5) ...
+  Generating static pages using 3 workers (1/5) 
+  Generating static pages using 3 workers (2/5) 
+  Generating static pages using 3 workers (3/5) 
+✓ Generating static pages using 3 workers (5/5) in 103ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /admin
+├ ƒ /admin/contenu
+├ ƒ /admin/equipe
+├ ƒ /admin/evenements
+├ ƒ /admin/evenements/[id]
+├ ƒ /admin/evenements/nouveau
+├ ƒ /admin/fondateurs
+├ ƒ /admin/login
+├ ƒ /admin/profil
+├ ƒ /admin/reservations
+├ ƒ /admin/scanner
+├ ƒ /api/admin/reservations
+└ ƒ /billet/[id]
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

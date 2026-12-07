@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Logo } from "@/components/ui/Logo";
 import { AdminAvatar } from "./AdminAvatar";
 import { NotificationsBell } from "./NotificationsBell";
+import { SignOutButton } from "./SignOutButton";
 import { cn } from "@/lib/utils";
 
 const items = [
@@ -33,7 +34,7 @@ export interface Me {
   avatar_url: string | null;
 }
 
-export function AdminNav({ me, signOut }: { me: Me; signOut: () => Promise<void> }) {
+export function AdminNav({ me }: { me: Me }) {
   const pathname = usePathname();
   const [more, setMore] = useState(false);
   const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
@@ -77,9 +78,7 @@ export function AdminNav({ me, signOut }: { me: Me; signOut: () => Promise<void>
           <Link href="/" target="_blank" className="flex-1 rounded-full bg-surface px-3 py-2 text-center text-xs font-semibold text-brand">
             Voir le site
           </Link>
-          <form action={signOut} className="flex-1">
-            <button className="w-full rounded-full bg-surface px-3 py-2 text-xs font-semibold text-ink-soft hover:text-ink">Déconnexion</button>
-          </form>
+          <SignOutButton className="flex-1 rounded-full bg-surface px-3 py-2 text-xs font-semibold text-ink-soft hover:text-ink" />
         </div>
       </aside>
 
@@ -152,9 +151,7 @@ export function AdminNav({ me, signOut }: { me: Me; signOut: () => Promise<void>
               <Link href="/" target="_blank" className="flex-1 rounded-full bg-brand-50 py-3 text-center text-sm font-semibold text-brand">
                 Voir le site
               </Link>
-              <form action={signOut} className="flex-1">
-                <button className="w-full rounded-full bg-surface py-3 text-sm font-semibold text-ink-soft">Déconnexion</button>
-              </form>
+              <SignOutButton className="flex-1 rounded-full bg-surface py-3 text-sm font-semibold text-ink-soft" />
             </div>
           </div>
         </div>
