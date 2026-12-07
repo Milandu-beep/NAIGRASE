@@ -39,8 +39,8 @@ revoke all on function public.ticket_type_reserved_places(uuid) from public, ano
 grant execute on function public.ticket_type_reserved_places(uuid) to authenticated;
 
 -- 4. Vitrine : événements publiés + billets disponibles ---------------
-drop function if exists public.get_published_events();
-create function public.get_published_events()
+-- Nouvelle fonction (l'ancienne get_published_events reste en place, inutilisée).
+create or replace function public.list_published_events()
 returns table (
   id uuid, title text, location text, starts_at timestamptz, description text, poster_url text,
   category text, is_paid boolean,
@@ -73,11 +73,10 @@ language sql stable security definer set search_path = public as $$
   where e.status = 'published'
   order by (e.starts_at < now()), case when e.starts_at >= now() then e.starts_at end asc, e.starts_at desc;
 $$;
-grant execute on function public.get_published_events() to anon, authenticated;
+grant execute on function public.list_published_events() to anon, authenticated;
 
 -- 5. Réservation avec choix du billet ---------------------------------
-drop function if exists public.create_reservation(uuid, text, text, int);
-create function public.create_reservation(
+create or replace function public.reserve_billet(
   p_event_id uuid,
   p_full_name text,
   p_whatsapp text,
@@ -171,12 +170,23 @@ begin
     coalesce(v_type.name, 'Standard'), coalesce(v_type.style, 'standard'),
     v_res.unit_price, v_res.currency, coalesce(v_type.benefits, '{}'::text[]);
 end $$;
-revoke all on function public.create_reservation(uuid, text, text, int, uuid) from public;
-grant execute on function public.create_reservation(uuid, text, text, int, uuid) to anon, authenticated;
+revoke all on function public.reserve_billet(uuid, text, text, int, uuid) from public;
+grant execute on function public.reserve_billet(uuid, text, text, int, uuid) to anon, authenticated;
+
+-- L'ancienne fonction de réservation est désactivée (elle ignorait les billets payants).
+create or replace function public.create_reservation(p_event_id uuid, p_full_name text, p_whatsapp text, p_places int default 1)
+returns table (
+  id uuid, ticket_number text, full_name text, whatsapp text, places int,
+  status public.reservation_status, created_at timestamptz, event_id uuid,
+  event_title text, event_location text, event_starts_at timestamptz, ticket_type_name text
+)
+language plpgsql security definer set search_path = public as $$
+begin
+  raise exception 'Fonction remplacée par reserve_billet().' using errcode = 'P0001';
+end $$;
 
 -- 6. Lecture d'un billet ------------------------------------------------
-drop function if exists public.get_ticket(uuid);
-create function public.get_ticket(p_id uuid)
+create or replace function public.get_billet(p_id uuid)
 returns table (
   id uuid, ticket_number text, full_name text, whatsapp text, places int,
   status public.reservation_status, created_at timestamptz, event_id uuid,
@@ -193,4 +203,4 @@ language sql stable security definer set search_path = public as $$
   left join public.ticket_types t on t.id = r.ticket_type_id
   where r.id = p_id;
 $$;
-grant execute on function public.get_ticket(uuid) to anon, authenticated;
+grant execute on function public.get_billet(uuid) to anon, authenticated;

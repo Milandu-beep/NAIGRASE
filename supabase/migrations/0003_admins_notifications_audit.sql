@@ -16,9 +16,6 @@ update public.admins a set email = u.email
 from auth.users u where u.id = a.user_id and a.email is null;
 
 -- Un admin voit l'équipe, mais ne modifie que SON profil.
-drop policy if exists "admins read" on public.admins;
-create policy "admins read" on public.admins for select to authenticated using (public.is_admin());
-drop policy if exists "admins update self" on public.admins;
 create policy "admins update self" on public.admins for update to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
@@ -38,7 +35,6 @@ begin
   new.updated_at := now();
   return new;
 end $$;
-drop trigger if exists admins_guard on public.admins;
 create trigger admins_guard before update on public.admins
   for each row execute function public.admins_guard();
 
@@ -86,15 +82,12 @@ do $$
 declare t text;
 begin
   foreach t in array array['events', 'founders', 'site_content', 'ticket_types'] loop
-    execute format('drop trigger if exists %I_audit_insert on public.%I', t, t);
     execute format('create trigger %I_audit_insert before insert on public.%I for each row execute function public.audit_insert()', t, t);
   end loop;
   foreach t in array array['events', 'founders', 'site_content', 'ticket_types', 'reservations'] loop
-    execute format('drop trigger if exists %I_audit_update on public.%I', t, t);
     execute format('create trigger %I_audit_update before update on public.%I for each row execute function public.audit_update()', t, t);
   end loop;
 end $$;
-drop trigger if exists events_touch on public.events; -- remplacé par audit_update
 
 -- 3. Notifications (une ligne par admin destinataire) ------------------
 create table if not exists public.notifications (
@@ -111,9 +104,7 @@ create table if not exists public.notifications (
 create index if not exists notifications_admin_idx on public.notifications (admin_id, created_at desc);
 create index if not exists notifications_push_idx on public.notifications (created_at) where pushed_at is null;
 alter table public.notifications enable row level security;
-drop policy if exists "notifications own read" on public.notifications;
 create policy "notifications own read" on public.notifications for select to authenticated using (admin_id = auth.uid());
-drop policy if exists "notifications own update" on public.notifications;
 create policy "notifications own update" on public.notifications for update to authenticated
   using (admin_id = auth.uid()) with check (admin_id = auth.uid());
 
@@ -149,7 +140,6 @@ begin
   end if;
   return new;
 end $$;
-drop trigger if exists reservations_notify on public.reservations;
 create trigger reservations_notify after insert on public.reservations
   for each row execute function public.on_reservation_created();
 
@@ -163,7 +153,6 @@ begin
   end if;
   return new;
 end $$;
-drop trigger if exists events_notify on public.events;
 create trigger events_notify after insert or update of status on public.events
   for each row execute function public.on_event_published();
 
@@ -175,7 +164,6 @@ begin
     coalesce(nullif(new.display_name, ''), new.email, 'Un admin') || ' a rejoint l''équipe.', '/admin/equipe', new.user_id);
   return new;
 end $$;
-drop trigger if exists admins_notify on public.admins;
 create trigger admins_notify after insert on public.admins
   for each row execute function public.on_admin_created();
 
@@ -199,6 +187,5 @@ create table if not exists public.push_subscriptions (
   created_at timestamptz not null default now()
 );
 alter table public.push_subscriptions enable row level security;
-drop policy if exists "push own" on public.push_subscriptions;
 create policy "push own" on public.push_subscriptions for all to authenticated
   using (admin_id = auth.uid()) with check (admin_id = auth.uid());

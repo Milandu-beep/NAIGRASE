@@ -29,8 +29,8 @@ export async function getFounders(): Promise<Founder[]> {
 export async function getPublishedEvents(): Promise<PublicEvent[]> {
   if (!isSupabaseConfigured) return demoEvents;
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("get_published_events");
-  if (error) console.error("get_published_events", error.message);
+  const { data, error } = await supabase.rpc("list_published_events");
+  if (error) console.error("list_published_events", error.message);
   return (data ?? []) as PublicEvent[];
 }
 
@@ -38,6 +38,6 @@ export async function getTicket(id: string): Promise<Ticket | null> {
   if (!isSupabaseConfigured) return null;
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await createClient();
-  const { data } = await supabase.rpc("get_ticket", { p_id: id });
+  const { data } = await supabase.rpc("get_billet", { p_id: id });
   return ((data as Ticket[] | null)?.[0] ?? null) as Ticket | null;
 }

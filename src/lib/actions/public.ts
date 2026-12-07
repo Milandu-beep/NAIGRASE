@@ -28,7 +28,7 @@ export async function createReservation(input: {
   }
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("create_reservation", {
+  const { data, error } = await supabase.rpc("reserve_billet", {
     p_event_id: input.eventId,
     p_full_name: fullName,
     p_whatsapp: whatsapp,
