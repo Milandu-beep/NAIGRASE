@@ -1,0 +1,14 @@
+{
+  "name": "NAIGRASE Admin",
+  "short_name": "NAIGRASE",
+  "description": "Espace administrateur NAIGRASE",
+  "start_url": "/admin",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#6A1B9A",
+  "icons": [
+    { "src": "/icons/admin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icons/admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { requireAdmin } from "@/lib/actions/guard";
-import { getReservations } from "@/lib/admin-data";
+import { getAdminNames, getReservations } from "@/lib/admin-data";
 import { RESERVATION_STATUS_LABEL, formatShortDateTime, toCsv } from "@/lib/utils";
 
 /** Export CSV des réservations (toutes ou d'un événement via ?event=ID). */
@@ -11,10 +11,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
   const eventId = request.nextUrl.searchParams.get("event") ?? undefined;
-  const rows = await getReservations(eventId);
+  const [rows, names] = await Promise.all([getReservations(eventId), getAdminNames()]);
 
   const csv = toCsv([
-    ["Nom", "WhatsApp / Téléphone", "Activité", "Billet", "Places", "Prix unitaire", "Montant", "Devise", "N° billet", "Date de réservation", "Statut", "Entrée validée le"],
+    ["Nom", "WhatsApp / Téléphone", "Activité", "Billet", "Places", "Prix unitaire", "Montant", "Devise", "N° billet", "Date de réservation", "Statut", "Entrée validée le", "Modifié par"],
     ...rows.map((r) => [
       r.full_name,
       r.whatsapp,
@@ -28,6 +28,7 @@ export async function GET(request: NextRequest) {
       formatShortDateTime(r.created_at),
       RESERVATION_STATUS_LABEL[r.status],
       r.used_at ? formatShortDateTime(r.used_at) : "",
+      r.updated_by ? (names[r.updated_by] ?? "") : "",
     ]),
   ]);
 

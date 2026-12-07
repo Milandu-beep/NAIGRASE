@@ -128,11 +128,8 @@ export function isPast(iso: string) {
 /** Formatage d'un prix en franc congolais (CDF) ou dollar US (USD). Prêt pour les billets payants. */
 export function formatPrice(amount: number, currency: "CDF" | "USD" = "CDF") {
   if (amount === 0) return "Gratuit";
-  return new Intl.NumberFormat("fr-CD", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: currency === "USD" ? 2 : 0,
-  }).format(amount);
+  const n = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: currency === "USD" ? 2 : 0 }).format(amount);
+  return `${n} ${currency}`;
 }
 
 export const CATEGORIES: { value: import("./types").EventCategory; label: string; emoji: string; hint: string }[] = [

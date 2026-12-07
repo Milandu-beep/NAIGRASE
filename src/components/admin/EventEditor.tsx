@@ -11,10 +11,10 @@ import { ConfirmButton } from "./ConfirmButton";
 import { CategoryPicker, InfoEditor, ParticipationPicker, PosterEditor, PricingEditor } from "./EventEditors";
 import { draftFromEvent, inputFromDraft, type EventDraft } from "./event-draft";
 import { deleteEvent, saveEvent, setEventStatus, setReservationsClosed } from "@/lib/actions/admin";
-import { categoryEmoji, categoryLabel, cn, formatDateTime, formatPrice, isPast } from "@/lib/utils";
+import { categoryEmoji, categoryLabel, cn, formatDateTime, formatPrice, formatShortDateTime, isPast } from "@/lib/utils";
 import type { AdminEventDetail } from "@/lib/admin-data";
 
-export function EventEditor({ event }: { event: AdminEventDetail }) {
+export function EventEditor({ event, names }: { event: AdminEventDetail; names: Record<string, string> }) {
   const router = useRouter();
   const saved = draftFromEvent(event);
   const [draft, setDraft] = useState<EventDraft>(saved);
@@ -216,6 +216,11 @@ export function EventEditor({ event }: { event: AdminEventDetail }) {
         }
         edit={<PosterEditor draft={draft} patch={patch} />}
       />
+
+      <p className="text-center text-xs text-ink-soft">
+        {event.created_by && <>Créée par {names[event.created_by] ?? "un admin"} le {formatShortDateTime(event.created_at)}</>}
+        {event.updated_by && <> · Modifiée par {names[event.updated_by] ?? "un admin"} le {formatShortDateTime(event.updated_at)}</>}
+      </p>
 
       {event.status === "draft" && (
         <p className="text-center text-sm text-ink-soft">

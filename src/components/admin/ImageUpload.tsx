@@ -16,7 +16,7 @@ export function ImageUpload({
 }: {
   value: string | null;
   onChange: (url: string | null) => void;
-  folder: "posters" | "founders";
+  folder: "posters" | "founders" | "avatars";
   label: string;
   aspect?: string;
   round?: boolean;

@@ -19,6 +19,8 @@ export interface EventRow {
   is_paid: boolean;
   requires_reservation: boolean;
   reservations_closed: boolean;
+  created_by: string | null;
+  updated_by: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -79,6 +81,7 @@ export interface Reservation {
   status: ReservationStatus;
   unit_price: number;
   currency: Currency;
+  updated_by: string | null;
   used_at: string | null;
   created_at: string;
 }

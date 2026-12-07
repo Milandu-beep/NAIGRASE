@@ -110,3 +110,35 @@ export async function getAdminFounders(): Promise<Founder[]> {
 export async function getAdminContent(): Promise<SiteContent> {
   return getSiteContent();
 }
+
+export interface AdminProfile {
+  user_id: string;
+  email: string | null;
+  display_name: string;
+  avatar_url: string | null;
+  must_change_password: boolean;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export async function getMyAdmin(): Promise<AdminProfile | null> {
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const uid = claims?.claims?.sub;
+  if (!uid) return null;
+  const { data } = await supabase.from("admins").select("*").eq("user_id", uid).maybeSingle();
+  return (data as AdminProfile) ?? null;
+}
+
+export async function getTeam(): Promise<AdminProfile[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("admins").select("*").order("created_at");
+  return (data ?? []) as AdminProfile[];
+}
+
+/** id -> prénom affiché, pour la traçabilité (créé par / modifié par). */
+export async function getAdminNames(): Promise<Record<string, string>> {
+  const team = await getTeam();
+  return Object.fromEntries(team.map((a) => [a.user_id, a.display_name || a.email || "Admin"]));
+}

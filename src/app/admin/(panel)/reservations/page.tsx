@@ -3,13 +3,13 @@ import { ReservationsTable } from "@/components/admin/ReservationsTable";
 import { EventFilter } from "@/components/admin/EventFilter";
 import { buttonClass } from "@/components/ui/Button";
 import { IconDownload } from "@/components/ui/Icons";
-import { getAdminEvents, getReservations } from "@/lib/admin-data";
+import { getAdminEvents, getAdminNames, getReservations } from "@/lib/admin-data";
 
 export default async function ReservationsPage({ searchParams }: { searchParams: Promise<{ event?: string }> }) {
   const { event } = await searchParams;
   const events = await getAdminEvents();
   const eventId = events.some((e) => e.id === event) ? event : undefined;
-  const reservations = await getReservations(eventId);
+  const [reservations, names] = await Promise.all([getReservations(eventId), getAdminNames()]);
   const selected = events.find((e) => e.id === eventId);
 
   return (
@@ -42,7 +42,7 @@ export default async function ReservationsPage({ searchParams }: { searchParams:
         </div>
       )}
       <div className="mt-6">
-        <ReservationsTable reservations={reservations} showEvent={!eventId} />
+        <ReservationsTable reservations={reservations} showEvent={!eventId} names={names} />
       </div>
     </>
   );

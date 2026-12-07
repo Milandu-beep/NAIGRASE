@@ -1,12 +1,15 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { pushPendingNotifications } from "@/lib/push";
 import { errorMessage, requireAdmin } from "./guard";
 import type { ActionResult, ContentKey, Currency, EventCategory, EventStatus, ReservationStatus, TicketStyle } from "@/lib/types";
 
 function refresh() {
   revalidatePath("/");
   revalidatePath("/admin", "layout");
+  after(pushPendingNotifications);
 }
 
 /* ---------------------------- Événements ---------------------------- */

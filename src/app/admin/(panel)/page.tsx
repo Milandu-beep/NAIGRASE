@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { PageHeader } from "@/components/admin/PageHeader";
 import { StatCard } from "@/components/admin/StatCard";
 import { EventStatusBadges } from "@/components/admin/EventStatusBadges";
 import { LinkButton } from "@/components/ui/Button";
-import { getAdminEvents, getReservations } from "@/lib/admin-data";
+import { getAdminEvents, getMyAdmin, getReservations } from "@/lib/admin-data";
+import { AdminAvatar } from "@/components/admin/AdminAvatar";
 import { formatPrice, formatShortDateTime, isPast } from "@/lib/utils";
 
 export default async function DashboardPage() {
-  const [events, reservations] = await Promise.all([getAdminEvents(), getReservations()]);
+  const [events, reservations, me] = await Promise.all([getAdminEvents(), getReservations(), getMyAdmin()]);
+  const firstName = (me?.display_name || me?.email?.split("@")[0] || "").split(" ")[0];
   const upcoming = events.filter((e) => !isPast(e.starts_at));
   const active = reservations.filter((r) => r.status !== "cancelled");
   const placesReserved = active.reduce((s, r) => s + r.places, 0);
@@ -22,11 +23,20 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <PageHeader
-        title="Tableau de bord"
-        description="Vue d'ensemble de NAIGRASE"
-        actions={<LinkButton href="/admin/evenements/nouveau" variant="accent">+ Nouvelle activité</LinkButton>}
-      />
+      <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <Link href="/admin/profil" className="group flex items-center gap-4">
+          <AdminAvatar name={me?.display_name || "Admin"} url={me?.avatar_url ?? null} className="size-16 shadow-soft transition group-hover:scale-105" />
+          <div>
+            <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
+              Bonjour <span aria-hidden>👋</span> {firstName}
+            </h1>
+            <p className="text-ink-soft">Voici ce qui se passe chez NAIGRASE.</p>
+          </div>
+        </Link>
+        <LinkButton href="/admin/evenements/nouveau" variant="accent">
+          + Nouvelle activité
+        </LinkButton>
+      </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard

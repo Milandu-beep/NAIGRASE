@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { pushPendingNotifications } from "@/lib/push";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { demoTicket } from "@/lib/demo";
@@ -42,5 +44,6 @@ export async function createReservation(input: {
   if (!ticket) return { ok: false, error: "Une erreur est survenue. Réessayez." };
 
   revalidatePath("/");
+  after(pushPendingNotifications);
   return { ok: true, data: ticket };
 }

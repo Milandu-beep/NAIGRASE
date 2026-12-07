@@ -35,7 +35,7 @@ function BilletPill({ name, style }: { name: string; style: TicketStyle }) {
 
 const amount = (r: Row) => (Number(r.unit_price) > 0 ? formatPrice(Number(r.unit_price) * r.places, r.currency) : "Gratuit");
 
-export function ReservationsTable({ reservations, showEvent }: { reservations: Row[]; showEvent: boolean }) {
+export function ReservationsTable({ reservations, showEvent, names = {} }: { reservations: Row[]; showEvent: boolean; names?: Record<string, string> }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [busy, setBusy] = useState<string>();
@@ -115,6 +115,7 @@ export function ReservationsTable({ reservations, showEvent }: { reservations: R
                 <p className="mt-2 text-xs text-ink-soft">
                   {r.ticket_number} · {r.places} place(s) · {formatShortDateTime(r.created_at)}
                   {showEvent && <><br />{r.event_title}</>}
+                  {r.updated_by && <><br />Statut changé par {names[r.updated_by] ?? "un admin"}</>}
                 </p>
                 <div className="mt-3">{actions(r)}</div>
               </li>
@@ -155,6 +156,7 @@ export function ReservationsTable({ reservations, showEvent }: { reservations: R
                     <td className="px-3 py-3 text-ink-soft">{formatShortDateTime(r.created_at)}</td>
                     <td className="px-3 py-3">
                       <Badge tone={TONE[r.status]}>{RESERVATION_STATUS_LABEL[r.status]}</Badge>
+                      {r.updated_by && <span className="mt-1 block text-[11px] text-ink-soft">par {names[r.updated_by] ?? "un admin"}</span>}
                     </td>
                     <td className="px-5 py-3">{actions(r)}</td>
                   </tr>
