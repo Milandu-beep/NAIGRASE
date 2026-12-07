@@ -4,7 +4,7 @@
 -- À exécuter dans Supabase > SQL Editor (ou via `supabase db push`).
 -- =====================================================================
 
-create extension if not exists pgcrypto;
+create extension if not exists pgcrypto; -- sur Supabase : schéma "extensions"
 
 -- ---------------------------------------------------------------------
 -- 1. Types
@@ -209,7 +209,7 @@ returns table (
   event_starts_at timestamptz,
   ticket_type_name text
 )
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 #variable_conflict use_column
 declare
   v_event public.events%rowtype;
