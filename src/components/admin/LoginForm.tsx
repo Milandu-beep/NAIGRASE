@@ -32,6 +32,20 @@ export function LoginForm({ next }: { next: string }) {
           setPending(false);
           return setError("Email ou mot de passe incorrect.");
         }
+        // Vérifie que la session est bien gardée avant d'ouvrir l'espace admin.
+        if (!document.cookie.includes("auth-token")) {
+          setPending(false);
+          return setError(
+            "Connexion réussie, mais ton navigateur bloque les cookies de ce site : la session ne peut pas être gardée. Autorise les cookies (Chrome › Paramètres › Paramètres des sites › Cookies tiers et données de sites) ou ouvre le site dans Chrome directement plutôt que depuis une autre application.",
+          );
+        }
+        const check = await fetch("/api/admin/session", { cache: "no-store", credentials: "same-origin" })
+          .then((r) => r.json())
+          .catch(() => ({ ok: false, reason: "network" }));
+        if (!check.ok) {
+          setPending(false);
+          return setError(`Connexion réussie, mais le serveur ne reçoit pas la session (code : ${check.reason}). Envoie ce code au support technique.`);
+        }
         router.replace(next.startsWith("/admin") && !next.startsWith("/admin/login") ? next : "/admin");
         router.refresh();
       }}
