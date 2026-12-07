@@ -49,7 +49,15 @@ function jsonLd(content: SiteContent, events: PublicEvent[]) {
     telephone: content.contact_phone || undefined,
     sameAs: sameAs.length ? sameAs : undefined,
   };
-  const website = { "@type": "WebSite", "@id": `${url}/#site`, url, name: "NAIGRASE", inLanguage: "fr", publisher: { "@id": `${url}/#organisation` } };
+  const website = {
+    "@type": "WebSite",
+    "@id": `${url}/#site`,
+    url: `${url}/`,
+    name: "NAIGRASE",
+    alternateName: ["Naigrase", "NAIGRASE : Naître, Grandir et Servir Ensemble"],
+    inLanguage: "fr",
+    publisher: { "@id": `${url}/#organisation` },
+  };
   const activities = events.map((e) => ({
     "@type": "Event",
     name: e.title,
@@ -74,5 +82,5 @@ function jsonLd(content: SiteContent, events: PublicEvent[]) {
         }
       : {}),
   }));
-  return JSON.stringify({ "@context": "https://schema.org", "@graph": [organization, website, ...activities] }).replace(/</g, "\\u003c");
+  return JSON.stringify({ "@context": "https://schema.org", "@graph": [website, organization, ...activities] }).replace(/</g, "\\u003c");
 }

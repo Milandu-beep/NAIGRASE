@@ -20,6 +20,7 @@ export const metadata: Metadata = {
   title: { default: TITLE, template: "%s : NAIGRASE" },
   description: DESCRIPTION,
   applicationName: "NAIGRASE",
+  appleWebApp: { title: "NAIGRASE", capable: true, statusBarStyle: "default" },
   keywords: [
     "NAIGRASE",
     "Naigrase",
