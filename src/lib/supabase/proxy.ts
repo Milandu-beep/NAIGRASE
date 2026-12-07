@@ -2,16 +2,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { SUPABASE_KEY, SUPABASE_URL, isSupabaseConfigured } from "./env";
 
-/** Rafraîchit la session Supabase et protège /admin. */
+/** Rafraîchit la session Supabase. */
 export async function updateSession(request: NextRequest) {
+  // Chemin demandé, pour revenir à la bonne page après la connexion.
+  request.headers.set("x-pathname", request.nextUrl.pathname);
   let response = NextResponse.next({ request });
-  const { pathname } = request.nextUrl;
-  const isLogin = pathname.startsWith("/admin/login");
-
-  if (!isSupabaseConfigured) {
-    if (!isLogin) return NextResponse.redirect(new URL("/admin/login", request.url));
-    return response;
-  }
+  if (!isSupabaseConfigured) return response;
 
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_KEY, {
     cookies: {
@@ -29,16 +25,12 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  const { data } = await supabase.auth.getClaims();
-  const isLoggedIn = Boolean(data?.claims?.sub);
-
-  if (!isLoggedIn && !isLogin) {
-    const url = new URL("/admin/login", request.url);
-    url.searchParams.set("next", pathname);
-    return NextResponse.redirect(url);
-  }
-  if (isLoggedIn && isLogin) {
-    return NextResponse.redirect(new URL("/admin", request.url));
+  // Rafraîchit le jeton si besoin. La protection des pages est faite dans le layout
+  // de l'espace admin (côté serveur), qui redirige vers la connexion si besoin.
+  try {
+    await supabase.auth.getClaims();
+  } catch {
+    // On laisse le layout décider.
   }
   return response;
 }

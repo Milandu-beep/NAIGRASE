@@ -1,3 +1,4 @@
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { FirstLoginPassword } from "@/components/admin/FirstLoginPassword";
@@ -15,7 +16,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!isSupabaseConfigured) redirect("/admin/login");
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  if (!data?.claims?.sub) redirect("/admin/login");
+  if (!data?.claims?.sub) {
+    // Indique sur la page de connexion si la session était absente ou refusée (aide au diagnostic).
+    const hasCookie = (await cookies()).getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
+    const next = (await headers()).get("x-pathname") ?? "/admin";
+    redirect(`/admin/login?next=${encodeURIComponent(next)}&r=${hasCookie ? "expired" : "none"}`);
+  }
   const email = (data.claims.email as string | undefined) ?? "";
   const me = await getMyAdmin();
 
