@@ -28,8 +28,8 @@ export function Hero({ description }: { description: string }) {
           <a href="#structure" className={buttonClass("primary", "lg", "w-full sm:w-auto")}>
             Découvrir l&apos;activité <IconArrowRight />
           </a>
-          <a href="#evenements" className={buttonClass("outline", "lg", "w-full sm:w-auto")}>
-            <IconCalendar /> Voir les événements
+          <a href="#nouveautes" className={buttonClass("outline", "lg", "w-full sm:w-auto")}>
+            <IconCalendar /> Voir les nouveautés
           </a>
         </div>
 

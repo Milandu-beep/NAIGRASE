@@ -8,9 +8,9 @@ export default async function EventsPage() {
   return (
     <>
       <PageHeader
-        title="Événements"
-        description="Crée, publie et gère les réservations de chaque événement."
-        actions={<LinkButton href="/admin/evenements/nouveau" variant="accent">+ Nouvel événement</LinkButton>}
+        title="Nouveautés"
+        description="Conférences, ateliers, échanges, prières, concerts… Crée, publie et suis les réservations."
+        actions={<LinkButton href="/admin/evenements/nouveau" variant="accent">+ Nouvelle activité</LinkButton>}
       />
       <EventsAdminList events={events} />
     </>

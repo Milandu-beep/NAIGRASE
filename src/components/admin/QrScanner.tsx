@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
 import { checkInReservation, lookupReservation, type ScanResult } from "@/lib/actions/admin";
-import { RESERVATION_STATUS_LABEL, formatShortDateTime, cn } from "@/lib/utils";
+import { RESERVATION_STATUS_LABEL, formatPrice, formatShortDateTime, cn } from "@/lib/utils";
 
 type Html5Qrcode = import("html5-qrcode").Html5Qrcode;
 const READER_ID = "naigrase-qr-reader";
@@ -61,7 +61,7 @@ export function QrScanner() {
       setCamera("on");
     } catch {
       setCamera("off");
-      setMessage({ tone: "error", text: "Impossible d'accéder à la caméra. Autorise-la ou saisis le numéro du ticket." });
+      setMessage({ tone: "error", text: "Impossible d'accéder à la caméra. Autorise-la ou saisis le numéro du billet." });
     }
   }
 
@@ -115,7 +115,7 @@ export function QrScanner() {
             if (manual.trim()) lookup(manual);
           }}
         >
-          <Input value={manual} onChange={(e) => setManual(e.target.value)} placeholder="N° de ticket (NGR-XXXXXX) ou ID" aria-label="Numéro de ticket" />
+          <Input value={manual} onChange={(e) => setManual(e.target.value)} placeholder="N° de billet (NGR-XXXXXX) ou ID" aria-label="Numéro de billet" />
           <Button type="submit" loading={pending && !result}>Vérifier</Button>
         </form>
       </div>
@@ -130,7 +130,19 @@ export function QrScanner() {
           <div className="rounded-3xl border border-line bg-white p-6 shadow-soft">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="font-mono text-sm font-bold text-brand">{result.ticket_number}</p>
+                <p className="flex items-center gap-2 font-mono text-sm font-bold text-brand">
+                  {result.ticket_number}
+                  <span
+                    className={cn(
+                      "rounded-full px-2.5 py-1 font-sans text-[11px] uppercase tracking-wide",
+                      result.ticket_style === "standard" && "bg-brand-50 text-brand",
+                      result.ticket_style === "vip" && "bg-brand text-white",
+                      result.ticket_style === "vvip" && "bg-accent text-white",
+                    )}
+                  >
+                    {result.ticket_type_name}
+                  </span>
+                </p>
                 <p className="mt-1 font-display text-2xl font-bold text-ink">{result.full_name}</p>
                 <p className="text-sm text-ink-soft">{result.whatsapp}</p>
               </div>
@@ -151,6 +163,15 @@ export function QrScanner() {
                 <dt className="text-xs font-semibold text-ink-soft">Places</dt>
                 <dd className="font-display text-xl font-bold text-ink">{result.places}</dd>
               </div>
+              {result.unit_price > 0 && (
+                <div className="col-span-2">
+                  <dt className="text-xs font-semibold text-ink-soft">Montant</dt>
+                  <dd className="font-semibold text-ink">
+                    {formatPrice(result.unit_price * result.places, result.currency)}
+                    {result.status === "pending" && <span className="ml-2 text-accent-600">· paiement non confirmé</span>}
+                  </dd>
+                </div>
+              )}
             </dl>
             {result.status === "used" && result.used_at && (
               <p className="mt-4 text-sm font-semibold text-accent-600">Entrée déjà validée le {formatShortDateTime(result.used_at)}</p>
@@ -169,7 +190,7 @@ export function QrScanner() {
           </div>
         ) : (
           <div className="rounded-3xl border border-line bg-white p-8 text-center text-sm text-ink-soft shadow-soft">
-            Le ticket scanné s&apos;affichera ici.
+            Le billet scanné s&apos;affichera ici.
           </div>
         )}
       </div>

@@ -49,7 +49,7 @@ export function ImageUpload({
 
   return (
     <div>
-      <p className="mb-1.5 text-sm font-semibold text-ink">{label}</p>
+      {label && <p className="mb-1.5 text-sm font-semibold text-ink">{label}</p>}
       <div className={cn("relative overflow-hidden border-2 border-dashed border-brand/20 bg-brand-50", round ? "size-32 rounded-full" : `${aspect} w-full max-w-xs rounded-3xl`)}>
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element

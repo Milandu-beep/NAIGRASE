@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { Badge, type BadgeTone } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { setReservationStatus } from "@/lib/actions/admin";
-import { RESERVATION_STATUS_LABEL, formatShortDateTime, whatsappLink } from "@/lib/utils";
-import type { Reservation, ReservationStatus } from "@/lib/types";
+import { RESERVATION_STATUS_LABEL, cn, formatPrice, formatShortDateTime, whatsappLink } from "@/lib/utils";
+import type { ReservationStatus, TicketStyle } from "@/lib/types";
+import type { AdminReservation } from "@/lib/admin-data";
 
 const TONE: Record<ReservationStatus, BadgeTone> = {
   pending: "orange",
@@ -15,7 +16,24 @@ const TONE: Record<ReservationStatus, BadgeTone> = {
   cancelled: "gray",
 };
 
-type Row = Reservation & { event_title: string };
+type Row = AdminReservation;
+
+function BilletPill({ name, style }: { name: string; style: TicketStyle }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide",
+        style === "standard" && "bg-brand-50 text-brand",
+        style === "vip" && "bg-brand text-white",
+        style === "vvip" && "bg-accent text-white",
+      )}
+    >
+      {name}
+    </span>
+  );
+}
+
+const amount = (r: Row) => (Number(r.unit_price) > 0 ? formatPrice(Number(r.unit_price) * r.places, r.currency) : "Gratuit");
 
 export function ReservationsTable({ reservations, showEvent }: { reservations: Row[]; showEvent: boolean }) {
   const router = useRouter();
@@ -62,12 +80,12 @@ export function ReservationsTable({ reservations, showEvent }: { reservations: R
   );
 
   return (
-    <div className="rounded-3xl border border-line bg-white shadow-soft">
+    <div className="rounded-3xl bg-white shadow-soft">
       <div className="p-4 sm:p-5">
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Rechercher un nom, un numéro, un ticket…"
+          placeholder="Rechercher un nom, un numéro, un billet…"
           className="h-11 w-full rounded-full border border-line bg-surface px-4 text-sm focus:border-brand focus:outline-none sm:max-w-sm"
         />
         {error && <p className="mt-3 text-sm text-accent-600">{error}</p>}
@@ -90,6 +108,10 @@ export function ReservationsTable({ reservations, showEvent }: { reservations: R
                   </div>
                   <Badge tone={TONE[r.status]}>{RESERVATION_STATUS_LABEL[r.status]}</Badge>
                 </div>
+                <div className="mt-2 flex items-center gap-2">
+                  <BilletPill name={r.ticket_type_name} style={r.ticket_style} />
+                  <span className="text-sm font-semibold text-ink">{amount(r)}</span>
+                </div>
                 <p className="mt-2 text-xs text-ink-soft">
                   {r.ticket_number} · {r.places} place(s) · {formatShortDateTime(r.created_at)}
                   {showEvent && <><br />{r.event_title}</>}
@@ -107,8 +129,10 @@ export function ReservationsTable({ reservations, showEvent }: { reservations: R
                   <th className="px-5 py-3 font-semibold">Nom</th>
                   <th className="px-3 py-3 font-semibold">WhatsApp / Tél.</th>
                   {showEvent && <th className="px-3 py-3 font-semibold">Événement</th>}
+                  <th className="px-3 py-3 font-semibold">Billet</th>
                   <th className="px-3 py-3 font-semibold">Places</th>
-                  <th className="px-3 py-3 font-semibold">Ticket</th>
+                  <th className="px-3 py-3 font-semibold">Montant</th>
+                  <th className="px-3 py-3 font-semibold">N° billet</th>
                   <th className="px-3 py-3 font-semibold">Réservé le</th>
                   <th className="px-3 py-3 font-semibold">Statut</th>
                   <th className="px-5 py-3 font-semibold">Actions</th>
@@ -124,7 +148,9 @@ export function ReservationsTable({ reservations, showEvent }: { reservations: R
                       </a>
                     </td>
                     {showEvent && <td className="max-w-48 truncate px-3 py-3 text-ink-soft">{r.event_title}</td>}
+                    <td className="px-3 py-3"><BilletPill name={r.ticket_type_name} style={r.ticket_style} /></td>
                     <td className="px-3 py-3">{r.places}</td>
+                    <td className="whitespace-nowrap px-3 py-3 font-semibold">{amount(r)}</td>
                     <td className="px-3 py-3 font-mono text-xs">{r.ticket_number}</td>
                     <td className="px-3 py-3 text-ink-soft">{formatShortDateTime(r.created_at)}</td>
                     <td className="px-3 py-3">

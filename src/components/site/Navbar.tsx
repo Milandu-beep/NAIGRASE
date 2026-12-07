@@ -12,7 +12,7 @@ const links = [
   { href: "#structure", label: "Structure" },
   { href: "#vision-mission", label: "Vision & Mission" },
   { href: "#fondateurs", label: "Fondateurs" },
-  { href: "#evenements", label: "Événements" },
+  { href: "#nouveautes", label: "Nouveautés" },
 ];
 
 export function Navbar() {
@@ -49,7 +49,7 @@ export function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
-          <a href="#evenements" className={buttonClass("accent", "sm", "hidden sm:inline-flex")}>
+          <a href="#nouveautes" className={buttonClass("accent", "sm", "hidden sm:inline-flex")}>
             Réserver
           </a>
           <button
@@ -78,7 +78,7 @@ export function Navbar() {
               </li>
             ))}
           </ul>
-          <a href="#evenements" onClick={() => setOpen(false)} className={buttonClass("accent", "lg", "mt-3 w-full")}>
+          <a href="#nouveautes" onClick={() => setOpen(false)} className={buttonClass("accent", "lg", "mt-3 w-full")}>
             Réserver
           </a>
         </div>

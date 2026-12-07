@@ -4,7 +4,7 @@ import { StatCard } from "@/components/admin/StatCard";
 import { EventStatusBadges } from "@/components/admin/EventStatusBadges";
 import { LinkButton } from "@/components/ui/Button";
 import { getAdminEvents, getReservations } from "@/lib/admin-data";
-import { formatShortDateTime, isPast } from "@/lib/utils";
+import { formatPrice, formatShortDateTime, isPast } from "@/lib/utils";
 
 export default async function DashboardPage() {
   const [events, reservations] = await Promise.all([getAdminEvents(), getReservations()]);
@@ -15,35 +15,44 @@ export default async function DashboardPage() {
     .filter((e) => e.requires_reservation && e.remaining_places !== null)
     .reduce((s, e) => s + (e.remaining_places ?? 0), 0);
   const used = reservations.filter((r) => r.status === "used").length;
+  const revenue = (cur: "CDF" | "USD") =>
+    active.filter((r) => r.currency === cur).reduce((s, r) => s + Number(r.unit_price) * r.places, 0);
+  const cdf = revenue("CDF");
+  const usd = revenue("USD");
 
   return (
     <>
       <PageHeader
         title="Tableau de bord"
         description="Vue d'ensemble de NAIGRASE"
-        actions={<LinkButton href="/admin/evenements/nouveau" variant="accent">+ Nouvel événement</LinkButton>}
+        actions={<LinkButton href="/admin/evenements/nouveau" variant="accent">+ Nouvelle activité</LinkButton>}
       />
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          label="Événements"
+          label="Activités"
           value={events.length}
           hint={`${events.filter((e) => e.status === "published").length} publié(s) · ${upcoming.length} à venir`}
           tone="violet"
         />
         <StatCard label="Réservations totales" value={active.length} hint={`${placesReserved} place(s) · ${used} entrée(s) validée(s)`} />
-        <StatCard label="Places restantes" value={remaining} hint="Sur les événements à venir avec limite" tone="orange" />
+        <StatCard label="Places restantes" value={remaining} hint="Sur les activités à venir avec limite" tone="orange" />
+        <StatCard
+          label="Montant des billets"
+          value={cdf || !usd ? formatPrice(cdf, "CDF").replace("Gratuit", "0 CDF") : formatPrice(usd, "USD")}
+          hint={cdf && usd ? `+ ${formatPrice(usd, "USD")}` : "Billets payants réservés"}
+        />
       </div>
 
       <section className="mt-8 rounded-3xl border border-line bg-white p-5 shadow-soft sm:p-6">
         <div className="flex items-center justify-between gap-4">
-          <h2 className="font-display text-lg font-bold text-ink">Événements à venir</h2>
+          <h2 className="font-display text-lg font-bold text-ink">Prochaines activités</h2>
           <Link href="/admin/evenements" className="text-sm font-semibold text-brand hover:underline">
             Tout voir
           </Link>
         </div>
         {upcoming.length === 0 ? (
-          <p className="mt-4 text-sm text-ink-soft">Aucun événement à venir.</p>
+          <p className="mt-4 text-sm text-ink-soft">Aucune activité à venir.</p>
         ) : (
           <ul className="mt-4 space-y-3">
             {upcoming

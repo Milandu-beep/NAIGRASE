@@ -12,17 +12,17 @@ export function EventsSection({ events }: { events: PublicEvent[] }) {
   const [booking, setBooking] = useState<PublicEvent | null>(null);
 
   return (
-    <section id="evenements" className="bg-surface px-4 py-16 sm:px-6 sm:py-24">
+    <section id="nouveautes" className="bg-surface px-4 py-16 sm:px-6 sm:py-24">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
-          eyebrow="Événements"
+          eyebrow="Nouveautés"
           title="Nos prochains rendez-vous"
-          description="Rejoins-nous lors de nos rencontres. Réserve ta place en quelques secondes et reçois ton ticket directement sur ton téléphone."
+          description="Conférences, ateliers, moments de prière, concerts… Rejoins-nous ! Pour les activités sur réservation, choisis ton billet et reçois-le directement sur ton téléphone."
         />
 
         {events.length === 0 ? (
           <div className="mx-auto mt-12 max-w-md rounded-3xl border border-line bg-white p-8 text-center shadow-soft">
-            <p className="font-display text-lg font-semibold text-ink">Aucun événement pour le moment</p>
+            <p className="font-display text-lg font-semibold text-ink">Aucune nouveauté pour le moment</p>
             <p className="mt-2 text-ink-soft">Reviens bientôt, de belles choses se préparent.</p>
           </div>
         ) : (

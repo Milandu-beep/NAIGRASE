@@ -9,7 +9,9 @@ export function EventStatusBadges({ event }: { event: AdminEvent }) {
       {event.status === "published" ? <Badge tone="solid">Publié</Badge> : <Badge tone="gray">Brouillon</Badge>}
       {past && <Badge tone="gray">Passé</Badge>}
       {!event.requires_reservation ? (
-        <Badge tone="violet">Sans réservation</Badge>
+        <Badge tone="violet">Activité simple</Badge>
+      ) : event.is_paid ? (
+        <Badge tone="orange">{event.reservation_open ? "Payant · ouvert" : "Payant · fermé"}</Badge>
       ) : event.reservation_open ? (
         <Badge tone="orange">Réservations ouvertes</Badge>
       ) : (

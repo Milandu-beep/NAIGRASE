@@ -14,12 +14,16 @@ export async function GET(request: NextRequest) {
   const rows = await getReservations(eventId);
 
   const csv = toCsv([
-    ["Nom", "WhatsApp / Téléphone", "Événement", "Places", "N° ticket", "Date de réservation", "Statut", "Entrée validée le"],
+    ["Nom", "WhatsApp / Téléphone", "Activité", "Billet", "Places", "Prix unitaire", "Montant", "Devise", "N° billet", "Date de réservation", "Statut", "Entrée validée le"],
     ...rows.map((r) => [
       r.full_name,
       r.whatsapp,
       r.event_title,
+      r.ticket_type_name,
       r.places,
+      Number(r.unit_price),
+      Number(r.unit_price) * r.places,
+      r.currency,
       r.ticket_number,
       formatShortDateTime(r.created_at),
       RESERVATION_STATUS_LABEL[r.status],

@@ -1,11 +1,5 @@
-import { PageHeader } from "@/components/admin/PageHeader";
-import { EventForm } from "@/components/admin/EventForm";
+import { EventWizard } from "@/components/admin/EventWizard";
 
 export default function NewEventPage() {
-  return (
-    <>
-      <PageHeader title="Nouvel événement" />
-      <EventForm />
-    </>
-  );
+  return <EventWizard />;
 }

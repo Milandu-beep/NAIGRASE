@@ -1,8 +1,9 @@
 import { cn } from "@/lib/utils";
 
 const control =
-  "w-full rounded-2xl border border-line bg-white px-4 py-3 text-[15px] text-ink placeholder:text-ink-soft/60 " +
-  "transition focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10 disabled:bg-surface";
+  "w-full rounded-2xl border border-transparent bg-surface px-4 py-3 text-[15px] text-ink placeholder:text-ink-soft/60 " +
+  "transition hover:bg-brand-50/60 focus:border-brand/40 focus:bg-white focus:outline-none focus:ring-4 focus:ring-brand/10 " +
+  "disabled:cursor-not-allowed disabled:opacity-60";
 
 export function Label({ children, htmlFor, hint }: { children: React.ReactNode; htmlFor?: string; hint?: string }) {
   return (

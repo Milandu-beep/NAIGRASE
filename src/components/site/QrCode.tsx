@@ -22,7 +22,7 @@ export function QrCode({ value, size = 180, className }: { value: string; size?:
 
   return src ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} width={size} height={size} alt="QR code du ticket" className={className} />
+    <img src={src} width={size} height={size} alt="QR code du billet" className={className} />
   ) : (
     <div style={{ width: size, height: size }} className={`animate-pulse rounded-xl bg-brand-50 ${className ?? ""}`} />
   );

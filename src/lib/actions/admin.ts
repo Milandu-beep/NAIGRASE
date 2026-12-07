@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { errorMessage, requireAdmin } from "./guard";
-import type { ActionResult, ContentKey, EventStatus, ReservationStatus } from "@/lib/types";
+import type { ActionResult, ContentKey, Currency, EventCategory, EventStatus, ReservationStatus, TicketStyle } from "@/lib/types";
 
 function refresh() {
   revalidatePath("/");
@@ -11,8 +11,19 @@ function refresh() {
 
 /* ---------------------------- Événements ---------------------------- */
 
+export interface TierInput {
+  id?: string;
+  name: string;
+  price: number;
+  currency: Currency;
+  style: TicketStyle;
+  max_places: number | null;
+  benefits: string[];
+}
+
 export interface EventInput {
   id?: string;
+  category: EventCategory;
   title: string;
   location: string;
   starts_at: string; // ISO
@@ -21,17 +32,32 @@ export interface EventInput {
   max_places: number | null;
   status: EventStatus;
   requires_reservation: boolean;
+  is_paid: boolean;
   reservations_closed: boolean;
+  tiers: TierInput[];
 }
+
+const CATEGORIES: EventCategory[] = ["conference", "atelier", "echange", "priere", "concert", "autre"];
 
 export async function saveEvent(input: EventInput): Promise<ActionResult<{ id: string }>> {
   try {
     const supabase = await requireAdmin();
-    if (!input.title.trim()) return { ok: false, error: "Le thème est obligatoire." };
+    if (!input.title.trim()) return { ok: false, error: "Donne un thème / titre à l'activité." };
     if (!input.starts_at || Number.isNaN(Date.parse(input.starts_at)))
-      return { ok: false, error: "La date et l'heure sont obligatoires." };
+      return { ok: false, error: "Indique la date et l'heure." };
+    if (!CATEGORIES.includes(input.category)) return { ok: false, error: "Type d'activité invalide." };
+
+    const tiers = (input.tiers ?? []).map((t) => ({ ...t, name: t.name.trim() })).filter((t) => t.name);
+    if (input.requires_reservation) {
+      if (tiers.length === 0) return { ok: false, error: "Ajoute au moins une catégorie de billet." };
+      const names = new Set(tiers.map((t) => t.name.toLowerCase()));
+      if (names.size !== tiers.length) return { ok: false, error: "Deux catégories de billets portent le même nom." };
+      if (input.is_paid && tiers.some((t) => !(Number(t.price) > 0)))
+        return { ok: false, error: "Indique un montant pour chaque billet payant." };
+    }
 
     const row = {
+      category: input.category,
       title: input.title.trim(),
       location: input.location.trim(),
       starts_at: input.starts_at,
@@ -40,22 +66,61 @@ export async function saveEvent(input: EventInput): Promise<ActionResult<{ id: s
       max_places: input.max_places && input.max_places > 0 ? Math.floor(input.max_places) : null,
       status: input.status,
       requires_reservation: input.requires_reservation,
+      is_paid: input.requires_reservation ? input.is_paid : false,
       reservations_closed: input.reservations_closed,
     };
 
-    if (input.id) {
-      const { error } = await supabase.from("events").update(row).eq("id", input.id);
+    let eventId = input.id;
+    if (eventId) {
+      const { error } = await supabase.from("events").update(row).eq("id", eventId);
       if (error) throw error;
-      // Garde le type de billet par défaut aligné sur la capacité de l'événement.
-      await supabase.from("ticket_types").update({ max_places: row.max_places }).eq("event_id", input.id).eq("is_default", true);
-      refresh();
-      return { ok: true, data: { id: input.id } };
+    } else {
+      const { data, error } = await supabase.from("events").insert(row).select("id").single();
+      if (error) throw error;
+      eventId = data.id as string;
     }
-    const { data, error } = await supabase.from("events").insert(row).select("id").single();
-    if (error) throw error;
-    await supabase.from("ticket_types").update({ max_places: row.max_places }).eq("event_id", data.id).eq("is_default", true);
+
+    // Synchronisation des catégories de billets (seulement si réservation)
+    if (input.requires_reservation) {
+      const { data: existing, error: exErr } = await supabase.from("ticket_types").select("id, name").eq("event_id", eventId);
+      if (exErr) throw exErr;
+      const keep = new Set(tiers.map((t) => t.id).filter(Boolean));
+      const toDelete = (existing ?? []).filter((t) => !keep.has(t.id));
+      if (toDelete.length) {
+        const { count } = await supabase
+          .from("reservations")
+          .select("id", { count: "exact", head: true })
+          .in("ticket_type_id", toDelete.map((t) => t.id))
+          .neq("status", "cancelled");
+        if (count && count > 0) {
+          return { ok: false, error: `Impossible de retirer « ${toDelete.map((t) => t.name).join(", ")} » : des billets ont déjà été réservés.` };
+        }
+        const { error } = await supabase.from("ticket_types").delete().in("id", toDelete.map((t) => t.id));
+        if (error) throw error;
+      }
+      // Libère l'index « un seul billet par défaut » avant de réécrire.
+      await supabase.from("ticket_types").update({ is_default: false }).eq("event_id", eventId);
+      for (const [i, t] of tiers.entries()) {
+        const data = {
+          event_id: eventId,
+          name: t.name,
+          price: row.is_paid ? Math.max(0, Number(t.price) || 0) : 0,
+          currency: t.currency === "USD" ? "USD" : "CDF",
+          style: t.style,
+          max_places: t.max_places && t.max_places > 0 ? Math.floor(t.max_places) : null,
+          benefits: t.benefits.map((b) => b.trim()).filter(Boolean),
+          is_default: i === 0,
+          sort_order: i,
+        };
+        const { error } = t.id
+          ? await supabase.from("ticket_types").update(data).eq("id", t.id)
+          : await supabase.from("ticket_types").insert(data);
+        if (error) throw error;
+      }
+    }
+
     refresh();
-    return { ok: true, data: { id: data.id } };
+    return { ok: true, data: { id: eventId! } };
   } catch (e) {
     return { ok: false, error: errorMessage(e) };
   }
@@ -124,6 +189,10 @@ export interface ScanResult {
   used_at: string | null;
   event_title: string;
   event_starts_at: string;
+  ticket_type_name: string;
+  ticket_style: TicketStyle;
+  unit_price: number;
+  currency: Currency;
 }
 
 /** Cherche une réservation à partir du contenu du QR code (ID) ou du numéro de ticket. */
@@ -135,13 +204,14 @@ export async function lookupReservation(code: string): Promise<ActionResult<Scan
     const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
     const query = supabase
       .from("reservations")
-      .select("id, ticket_number, full_name, whatsapp, places, status, used_at, events(title, starts_at)");
+      .select("id, ticket_number, full_name, whatsapp, places, status, used_at, unit_price, currency, events(title, starts_at), ticket_types(name, style)");
     const { data, error } = isUuid
       ? await query.eq("id", value).maybeSingle()
       : await query.eq("ticket_number", value.toUpperCase()).maybeSingle();
     if (error) throw error;
-    if (!data) return { ok: false, error: "Aucun ticket ne correspond à ce code." };
+    if (!data) return { ok: false, error: "Aucun billet ne correspond à ce code." };
     const ev = (Array.isArray(data.events) ? data.events[0] : data.events) as { title: string; starts_at: string } | null;
+    const tt = (Array.isArray(data.ticket_types) ? data.ticket_types[0] : data.ticket_types) as { name: string; style: TicketStyle } | null;
     return {
       ok: true,
       data: {
@@ -154,6 +224,10 @@ export async function lookupReservation(code: string): Promise<ActionResult<Scan
         used_at: data.used_at,
         event_title: ev?.title ?? "",
         event_starts_at: ev?.starts_at ?? "",
+        ticket_type_name: tt?.name ?? "Standard",
+        ticket_style: tt?.style ?? "standard",
+        unit_price: Number(data.unit_price ?? 0),
+        currency: (data.currency as Currency) ?? "CDF",
       },
     };
   } catch (e) {
@@ -172,7 +246,7 @@ export async function checkInReservation(id: string): Promise<ActionResult> {
       .in("status", ["pending", "validated"])
       .select("id");
     if (error) throw error;
-    if (!data?.length) return { ok: false, error: "Ce ticket a déjà été utilisé ou est annulé." };
+    if (!data?.length) return { ok: false, error: "Ce billet a déjà été utilisé ou est annulé." };
     refresh();
     return { ok: true };
   } catch (e) {

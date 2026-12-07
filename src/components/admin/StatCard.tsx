@@ -21,7 +21,7 @@ export function StatCard({
       )}
     >
       <p className={cn("text-sm font-semibold", tone === "white" ? "text-ink-soft" : "text-white/80")}>{label}</p>
-      <p className="mt-2 font-display text-4xl font-bold tracking-tight">{value}</p>
+      <p className="mt-2 break-words font-display text-3xl font-bold tracking-tight sm:text-4xl">{value}</p>
       {hint && <p className={cn("mt-1 text-xs", tone === "white" ? "text-ink-soft" : "text-white/75")}>{hint}</p>}
     </div>
   );

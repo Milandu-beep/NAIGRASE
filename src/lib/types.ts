@@ -2,6 +2,8 @@
 export type Currency = "CDF" | "USD";
 
 export type EventStatus = "draft" | "published";
+export type EventCategory = "conference" | "atelier" | "echange" | "priere" | "concert" | "autre";
+export type TicketStyle = "standard" | "vip" | "vvip";
 export type ReservationStatus = "pending" | "validated" | "used" | "cancelled";
 
 export interface EventRow {
@@ -13,6 +15,8 @@ export interface EventRow {
   poster_url: string | null;
   max_places: number | null;
   status: EventStatus;
+  category: EventCategory;
+  is_paid: boolean;
   requires_reservation: boolean;
   reservations_closed: boolean;
   created_at: string;
@@ -27,21 +31,37 @@ export interface PublicEvent {
   starts_at: string;
   description: string;
   poster_url: string | null;
+  category: EventCategory;
+  is_paid: boolean;
   max_places: number | null;
   requires_reservation: boolean;
   reservations_closed: boolean;
   reserved_places: number;
   remaining_places: number | null;
   reservation_open: boolean;
+  ticket_types: PublicTicketType[];
 }
 
-/** Préparé pour plus tard : VIP, Standard, etc. */
+/** Catégorie de billet telle qu'affichée sur la vitrine. */
+export interface PublicTicketType {
+  id: string;
+  name: string;
+  price: number;
+  currency: Currency;
+  style: TicketStyle;
+  benefits: string[];
+  max_places: number | null;
+  remaining: number | null;
+}
+
+/** Catégorie de billet : Standard, VIP, VVIP… */
 export interface TicketType {
   id: string;
   event_id: string;
   name: string;
   price: number;
   currency: Currency;
+  style: TicketStyle;
   max_places: number | null;
   benefits: string[];
   is_default: boolean;
@@ -57,6 +77,8 @@ export interface Reservation {
   places: number;
   ticket_number: string;
   status: ReservationStatus;
+  unit_price: number;
+  currency: Currency;
   used_at: string | null;
   created_at: string;
 }
@@ -73,7 +95,12 @@ export interface Ticket {
   event_title: string;
   event_location: string;
   event_starts_at: string;
+  event_category: EventCategory;
   ticket_type_name: string;
+  ticket_style: TicketStyle;
+  unit_price: number;
+  currency: Currency;
+  benefits: string[];
 }
 
 export interface Founder {

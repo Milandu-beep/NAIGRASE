@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "./supabase/server";
-import type { EventRow, Founder, Reservation, SiteContent } from "./types";
+import type { EventRow, Founder, Reservation, SiteContent, TicketType } from "./types";
 import { getSiteContent } from "./data";
 
 export interface AdminEvent extends EventRow {
@@ -37,26 +37,63 @@ export async function getAdminEvents(): Promise<AdminEvent[]> {
   });
 }
 
-export async function getAdminEvent(id: string): Promise<EventRow | null> {
-  const supabase = await createClient();
-  const { data } = await supabase.from("events").select("*").eq("id", id).maybeSingle();
-  return (data as EventRow) ?? null;
+export interface AdminEventDetail extends EventRow {
+  ticket_types: (TicketType & { reserved: number })[];
+  reserved_places: number;
 }
 
-export async function getReservations(eventId?: string): Promise<(Reservation & { event_title: string })[]> {
+export async function getAdminEvent(id: string): Promise<AdminEventDetail | null> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("events")
+    .select("*, ticket_types(*), reservations(places, status, ticket_type_id)")
+    .eq("id", id)
+    .maybeSingle();
+  if (!data) return null;
+  const { reservations, ticket_types, ...e } = data as EventRow & {
+    ticket_types: TicketType[];
+    reservations: Pick<Reservation, "places" | "status" | "ticket_type_id">[];
+  };
+  const active = (reservations ?? []).filter((r) => r.status !== "cancelled");
+  return {
+    ...e,
+    reserved_places: active.reduce((s, r) => s + r.places, 0),
+    ticket_types: (ticket_types ?? [])
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map((t) => ({
+        ...t,
+        price: Number(t.price),
+        reserved: active.filter((r) => r.ticket_type_id === t.id).reduce((s, r) => s + r.places, 0),
+      })),
+  };
+}
+
+export type AdminReservation = Reservation & { event_title: string; ticket_type_name: string; ticket_style: TicketType["style"] };
+
+export async function getReservations(eventId?: string): Promise<AdminReservation[]> {
   const supabase = await createClient();
   let query = supabase
     .from("reservations")
-    .select("*, events(title)")
+    .select("*, events(title), ticket_types(name, style)")
     .order("created_at", { ascending: false })
     .limit(2000);
   if (eventId) query = query.eq("event_id", eventId);
   const { data, error } = await query;
   if (error) throw error;
   return (data ?? []).map((r) => {
-    const { events, ...rest } = r as Reservation & { events: { title: string } | { title: string }[] | null };
+    const { events, ticket_types, ...rest } = r as Reservation & {
+      events: { title: string } | { title: string }[] | null;
+      ticket_types: { name: string; style: TicketType["style"] } | { name: string; style: TicketType["style"] }[] | null;
+    };
     const ev = Array.isArray(events) ? events[0] : events;
-    return { ...rest, event_title: ev?.title ?? "" };
+    const tt = Array.isArray(ticket_types) ? ticket_types[0] : ticket_types;
+    return {
+      ...rest,
+      unit_price: Number(rest.unit_price ?? 0),
+      event_title: ev?.title ?? "",
+      ticket_type_name: tt?.name ?? "Standard",
+      ticket_style: tt?.style ?? "standard",
+    };
   });
 }
 

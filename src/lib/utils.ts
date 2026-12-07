@@ -134,3 +134,36 @@ export function formatPrice(amount: number, currency: "CDF" | "USD" = "CDF") {
     maximumFractionDigits: currency === "USD" ? 2 : 0,
   }).format(amount);
 }
+
+export const CATEGORIES: { value: import("./types").EventCategory; label: string; emoji: string; hint: string }[] = [
+  { value: "conference", label: "Conférence", emoji: "🎤", hint: "Un orateur, un message" },
+  { value: "atelier", label: "Atelier", emoji: "🛠️", hint: "Apprendre en pratiquant" },
+  { value: "echange", label: "Échange", emoji: "💬", hint: "Discussion, partage" },
+  { value: "priere", label: "Moment de prière", emoji: "🙏", hint: "Prière, adoration" },
+  { value: "concert", label: "Concert", emoji: "🎶", hint: "Louange, musique" },
+  { value: "autre", label: "Autre", emoji: "✨", hint: "Sortie, action sociale…" },
+];
+
+export function categoryLabel(c: string) {
+  return CATEGORIES.find((x) => x.value === c)?.label ?? "Activité";
+}
+
+export function categoryEmoji(c: string) {
+  return CATEGORIES.find((x) => x.value === c)?.emoji ?? "✨";
+}
+
+export const TICKET_STYLES: { value: import("./types").TicketStyle; label: string; hint: string }[] = [
+  { value: "standard", label: "Standard", hint: "Billet blanc et violet" },
+  { value: "vip", label: "VIP", hint: "Billet violet, accents orange" },
+  { value: "vvip", label: "VVIP", hint: "Billet premium violet profond et orange" },
+];
+
+/** Prix le plus bas d'une liste de billets (pour « À partir de… »). */
+export function lowestPrice(types: { price: number; currency: "CDF" | "USD" }[]) {
+  const paid = types.filter((t) => Number(t.price) > 0);
+  if (paid.length === 0) return null;
+  // On privilégie l'affichage en CDF s'il existe.
+  const cdf = paid.filter((t) => t.currency === "CDF");
+  const pool = cdf.length ? cdf : paid;
+  return pool.reduce((a, b) => (Number(b.price) < Number(a.price) ? b : a));
+}

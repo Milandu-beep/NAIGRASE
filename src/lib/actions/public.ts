@@ -11,6 +11,7 @@ export async function createReservation(input: {
   fullName: string;
   whatsapp: string;
   places: number;
+  ticketTypeId?: string | null;
 }): Promise<ActionResult<Ticket>> {
   const fullName = input.fullName.trim();
   const whatsapp = input.whatsapp.trim();
@@ -21,7 +22,7 @@ export async function createReservation(input: {
   if (!places || places < 1 || places > 20) return { ok: false, error: "Nombre de places invalide (1 à 20)." };
 
   if (!isSupabaseConfigured) {
-    return { ok: true, data: demoTicket(input.eventId, fullName, whatsapp, places) };
+    return { ok: true, data: demoTicket(input.eventId, fullName, whatsapp, places, input.ticketTypeId ?? undefined) };
   }
 
   const supabase = await createClient();
@@ -30,6 +31,7 @@ export async function createReservation(input: {
     p_full_name: fullName,
     p_whatsapp: whatsapp,
     p_places: places,
+    p_ticket_type_id: input.ticketTypeId || null,
   });
 
   if (error) {

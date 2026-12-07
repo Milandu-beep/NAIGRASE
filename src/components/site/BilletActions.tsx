@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { IconDownload, IconWhatsapp } from "@/components/ui/Icons";
-import { ticketElementId } from "./TicketCard";
+import { billetElementId } from "./BilletCard";
 import { formatDateTime, siteUrl } from "@/lib/utils";
 import type { Ticket } from "@/lib/types";
 
 async function renderPng(ticket: Ticket) {
-  const node = document.getElementById(ticketElementId(ticket));
-  if (!node) throw new Error("Ticket introuvable");
+  const node = document.getElementById(billetElementId(ticket));
+  if (!node) throw new Error("Billet introuvable");
   const { toPng } = await import("html-to-image");
   return toPng(node, { pixelRatio: 3, backgroundColor: "#FFFFFF", cacheBust: true });
 }
@@ -21,13 +21,13 @@ function download(dataUrl: string, filename: string) {
   a.click();
 }
 
-export function TicketActions({ ticket }: { ticket: Ticket }) {
+export function BilletActions({ ticket }: { ticket: Ticket }) {
   const [busy, setBusy] = useState<"png" | "pdf" | "share" | null>(null);
   const [error, setError] = useState<string>();
-  const filename = `ticket-${ticket.ticket_number}`;
-  const ticketUrl = `${siteUrl()}/ticket/${ticket.id}`;
+  const filename = `billet-${ticket.ticket_number}`;
+  const ticketUrl = `${siteUrl()}/billet/${ticket.id}`;
   const message =
-    `🎟️ Mon ticket NAIGRASE\n${ticket.event_title}\n📅 ${formatDateTime(ticket.event_starts_at)}\n` +
+    `🎟️ Mon billet NAIGRASE (${ticket.ticket_type_name})\n${ticket.event_title}\n📅 ${formatDateTime(ticket.event_starts_at)}\n` +
     `📍 ${ticket.event_location}\nN° ${ticket.ticket_number}\n${ticketUrl}`;
 
   async function run(kind: "png" | "pdf" | "share", fn: () => Promise<void>) {
@@ -36,7 +36,7 @@ export function TicketActions({ ticket }: { ticket: Ticket }) {
     try {
       await fn();
     } catch (e) {
-      if ((e as Error)?.name !== "AbortError") setError("Impossible de générer le fichier. Fais une capture d'écran du ticket.");
+      if ((e as Error)?.name !== "AbortError") setError("Impossible de générer le fichier. Fais une capture d'écran du billet.");
     } finally {
       setBusy(null);
     }
@@ -58,7 +58,7 @@ export function TicketActions({ ticket }: { ticket: Ticket }) {
       pdf.save(`${filename}.pdf`);
     });
 
-  /** Sur mobile : partage l'image du ticket (WhatsApp proposé). Sinon : lien wa.me avec le texte. */
+  /** Sur mobile : partage l'image du billet (WhatsApp proposé). Sinon : lien wa.me avec le texte. */
   const share = () =>
     run("share", async () => {
       try {
