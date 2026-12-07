@@ -7,8 +7,9 @@ import { IconCalendar, IconClock, IconPin, IconTicket, IconUsers } from "@/compo
 import { EventPoster } from "./EventPoster";
 import { BilletChoice } from "./BilletChoice";
 import { priceText } from "./PriceTag";
-import { categoryEmoji, categoryLabel, formatDate, formatTime, getEventState } from "@/lib/utils";
+import { categoryLabel, formatDate, formatTime, getEventState } from "@/lib/utils";
 import type { PublicEvent } from "@/lib/types";
+import { CategoryIcon } from "@/components/ui/CategoryIcon";
 
 export function EventDetailsModal({
   event,
@@ -32,7 +33,7 @@ export function EventDetailsModal({
       )}
       <div className="mt-5 flex flex-wrap gap-2">
         <Badge tone="gray">
-          {categoryEmoji(event.category)} {categoryLabel(event.category)}
+          <CategoryIcon category={event.category} /> {categoryLabel(event.category)}
         </Badge>
         <Badge tone={state.tone}>{state.label}</Badge>
         <Badge tone="solid">{priceText(event)}</Badge>

@@ -105,7 +105,16 @@ export function whatsappLink(phone: string, text?: string) {
 
 export function siteUrl() {
   if (typeof window !== "undefined") return window.location.origin;
-  return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  return publicSiteUrl();
+}
+
+/** Adresse publique du site (côté serveur) : variable dédiée, sinon le domaine Vercel de production. */
+export function publicSiteUrl() {
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (explicit) return explicit.replace(/\/+$/, "");
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (vercel) return `https://${vercel}`;
+  return "http://localhost:3000";
 }
 
 export function toCsv(rows: (string | number | null | undefined)[][]) {
@@ -132,22 +141,19 @@ export function formatPrice(amount: number, currency: "CDF" | "USD" = "CDF") {
   return `${n} ${currency}`;
 }
 
-export const CATEGORIES: { value: import("./types").EventCategory; label: string; emoji: string; hint: string }[] = [
-  { value: "conference", label: "Conférence", emoji: "🎤", hint: "Un orateur, un message" },
-  { value: "atelier", label: "Atelier", emoji: "🛠️", hint: "Apprendre en pratiquant" },
-  { value: "echange", label: "Échange", emoji: "💬", hint: "Discussion, partage" },
-  { value: "priere", label: "Moment de prière", emoji: "🙏", hint: "Prière, adoration" },
-  { value: "concert", label: "Concert", emoji: "🎶", hint: "Louange, musique" },
-  { value: "autre", label: "Autre", emoji: "✨", hint: "Sortie, action sociale…" },
+export const CATEGORIES: { value: import("./types").EventCategory; label: string; hint: string }[] = [
+  { value: "conference", label: "Conférence", hint: "Un orateur, un message" },
+  { value: "atelier", label: "Atelier", hint: "Apprendre en pratiquant" },
+  { value: "echange", label: "Échange", hint: "Discussion, partage" },
+  { value: "priere", label: "Moment de prière", hint: "Prière, adoration" },
+  { value: "concert", label: "Concert", hint: "Louange, musique" },
+  { value: "autre", label: "Autre", hint: "Sortie, action sociale…" },
 ];
 
 export function categoryLabel(c: string) {
   return CATEGORIES.find((x) => x.value === c)?.label ?? "Activité";
 }
 
-export function categoryEmoji(c: string) {
-  return CATEGORIES.find((x) => x.value === c)?.emoji ?? "✨";
-}
 
 export const TICKET_STYLES: { value: import("./types").TicketStyle; label: string; hint: string }[] = [
   { value: "standard", label: "Standard", hint: "Billet blanc et violet" },

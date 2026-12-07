@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { pushPendingNotifications } from "@/lib/push";
 import { errorMessage, requireAdmin } from "./guard";
-import type { ActionResult, ContentKey, Currency, EventCategory, EventStatus, ReservationStatus, TicketStyle } from "@/lib/types";
+import type { ActionResult, BilletTheme, ContentKey, Currency, EventCategory, EventStatus, ReservationStatus, TicketStyle } from "@/lib/types";
 
 function refresh() {
   revalidatePath("/");
@@ -32,6 +32,8 @@ export interface EventInput {
   starts_at: string; // ISO
   description: string;
   poster_url: string | null;
+  poster_color: string | null;
+  billet_theme: BilletTheme;
   max_places: number | null;
   status: EventStatus;
   requires_reservation: boolean;
@@ -66,6 +68,8 @@ export async function saveEvent(input: EventInput): Promise<ActionResult<{ id: s
       starts_at: input.starts_at,
       description: input.description.trim(),
       poster_url: input.poster_url || null,
+      poster_color: input.poster_url && /^#[0-9a-f]{6}$/i.test(input.poster_color ?? "") ? input.poster_color : null,
+      billet_theme: input.billet_theme === "affiche" && input.poster_url ? "affiche" : "naigrase",
       max_places: input.max_places && input.max_places > 0 ? Math.floor(input.max_places) : null,
       status: input.status,
       requires_reservation: input.requires_reservation,

@@ -3,8 +3,9 @@ import { Button } from "@/components/ui/Button";
 import { IconCalendar, IconClock, IconPin, IconTicket } from "@/components/ui/Icons";
 import { EventPoster } from "./EventPoster";
 import { priceText } from "./PriceTag";
-import { categoryEmoji, categoryLabel, cn, formatDate, formatTime, getEventState } from "@/lib/utils";
+import { categoryLabel, cn, formatDate, formatTime, getEventState } from "@/lib/utils";
 import type { PublicEvent } from "@/lib/types";
+import { CategoryIcon } from "@/components/ui/CategoryIcon";
 
 export function EventCard({
   event,
@@ -25,7 +26,7 @@ export function EventCard({
       <button onClick={onDetails} className="relative aspect-[4/5] overflow-hidden" aria-label={`Voir l'affiche de ${event.title}`}>
         <EventPoster src={event.poster_url} title={event.title} className="transition duration-500 group-hover:scale-[1.03]" />
         <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-ink shadow-soft">
-          <span aria-hidden>{categoryEmoji(event.category)}</span> {categoryLabel(event.category)}
+          <CategoryIcon category={event.category} /> {categoryLabel(event.category)}
         </span>
         <span className="absolute right-3 top-3">
           <Badge tone={state.tone} className="bg-white shadow-soft">

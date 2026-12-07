@@ -1,5 +1,6 @@
 import { cn, formatPrice } from "@/lib/utils";
 import type { PublicTicketType } from "@/lib/types";
+import { Check, Star } from "lucide-react";
 
 /** Carte de sélection d'une catégorie de billet (aperçu du design Standard / VIP / VVIP). */
 export function BilletChoice({
@@ -36,7 +37,7 @@ export function BilletChoice({
       <div className="relative flex items-start justify-between gap-3">
         <div>
           <p className={cn("font-display text-lg font-extrabold uppercase tracking-wider", !premium && "text-brand")}>
-            {type.style === "vvip" && "★ "}
+            {type.style === "vvip" && <Star className="mr-1 inline size-3.5 fill-current align-[-0.15em]" aria-hidden />}
             {type.name}
           </p>
           <p className={cn("mt-0.5 font-display text-2xl font-bold", premium ? "text-white" : "text-ink")}>{price}</p>
@@ -47,13 +48,13 @@ export function BilletChoice({
             selected ? "border-accent bg-accent text-white" : premium ? "border-white/50" : "border-line",
           )}
         >
-          {selected && "✓"}
+          {selected && <Check className="size-4" aria-hidden />}
         </span>
       </div>
       {type.benefits.length > 0 && (
         <ul className={cn("relative mt-3 space-y-1 text-sm", premium ? "text-white/90" : "text-ink-soft")}>
           {type.benefits.map((b) => (
-            <li key={b}>✓ {b}</li>
+            <li key={b} className="flex items-center gap-1.5"><Check className="size-3.5 shrink-0" aria-hidden /> {b}</li>
           ))}
         </ul>
       )}

@@ -11,8 +11,10 @@ import { ConfirmButton } from "./ConfirmButton";
 import { CategoryPicker, InfoEditor, ParticipationPicker, PosterEditor, PricingEditor } from "./EventEditors";
 import { draftFromEvent, inputFromDraft, type EventDraft } from "./event-draft";
 import { deleteEvent, saveEvent, setEventStatus, setReservationsClosed } from "@/lib/actions/admin";
-import { categoryEmoji, categoryLabel, cn, formatDateTime, formatPrice, formatShortDateTime, isPast } from "@/lib/utils";
+import { categoryLabel, cn, formatDateTime, formatPrice, formatShortDateTime, isPast } from "@/lib/utils";
 import type { AdminEventDetail } from "@/lib/admin-data";
+import { CategoryIcon } from "@/components/ui/CategoryIcon";
+import { ArrowLeft, CreditCard, DoorOpen, FileText, Image as ImageIcon, Ticket } from "lucide-react";
 
 export function EventEditor({ event, names }: { event: AdminEventDetail; names: Record<string, string> }) {
   const router = useRouter();
@@ -61,11 +63,11 @@ export function EventEditor({ event, names }: { event: AdminEventDetail; names: 
             <EventPoster src={event.poster_url} title="" className="text-xs" />
           </div>
           <div className="min-w-0 flex-1">
-            <Link href="/admin/evenements" className="text-sm font-semibold text-white/70 hover:text-white">
-              ← Toutes les nouveautés
+            <Link href="/admin/evenements" className="inline-flex items-center gap-1.5 text-sm font-semibold text-white/70 hover:text-white">
+              <ArrowLeft className="size-4" aria-hidden /> Toutes les nouveautés
             </Link>
             <p className="mt-2 text-sm font-bold text-accent">
-              {categoryEmoji(event.category)} {categoryLabel(event.category)}
+              <CategoryIcon category={event.category} /> {categoryLabel(event.category)}
             </p>
             <h1 className="font-display text-2xl font-bold sm:text-3xl">{event.title}</h1>
             <p className="mt-1 text-sm text-white/80 first-letter:uppercase">
@@ -73,7 +75,7 @@ export function EventEditor({ event, names }: { event: AdminEventDetail; names: 
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <span className={cn("rounded-full px-3 py-1 text-xs font-bold", event.status === "published" ? "bg-accent text-white" : "bg-white/15")}>
-                {event.status === "published" ? "● Publié" : "○ Brouillon"}
+                {event.status === "published" ? "Publié" : "Brouillon"}
               </span>
               {reservationState && <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-bold">Réservations : {reservationState}</span>}
               {event.requires_reservation && (
@@ -128,7 +130,7 @@ export function EventEditor({ event, names }: { event: AdminEventDetail; names: 
       <div className="grid gap-5 lg:grid-cols-2">
         <EditableSection
           title="Type d'activité"
-          icon={categoryEmoji(event.category)}
+          icon={<CategoryIcon category={event.category} className="size-5" />}
           onCancel={reset}
           onSave={saveSection(["category"])}
           view={<p className="text-lg font-semibold">{categoryLabel(event.category)}</p>}
@@ -137,7 +139,7 @@ export function EventEditor({ event, names }: { event: AdminEventDetail; names: 
 
         <EditableSection
           title="Participation"
-          icon={event.requires_reservation ? "🎟️" : "🚪"}
+          icon={event.requires_reservation ? <Ticket className="size-5" /> : <DoorOpen className="size-5" />}
           onCancel={reset}
           onSave={saveSection(["requires_reservation", "is_paid", "tiers", "max_places"])}
           view={
@@ -151,7 +153,7 @@ export function EventEditor({ event, names }: { event: AdminEventDetail; names: 
 
       <EditableSection
         title="Informations"
-        icon="📝"
+        icon={<FileText className="size-5" />}
         onCancel={reset}
         onSave={saveSection(["title", "starts_at", "location", "description"])}
         view={
@@ -174,7 +176,7 @@ export function EventEditor({ event, names }: { event: AdminEventDetail; names: 
       {event.requires_reservation && (
         <EditableSection
           title="Billets et tarifs"
-          icon="💳"
+          icon={<CreditCard className="size-5" />}
           onCancel={reset}
           onSave={saveSection(["is_paid", "tiers", "max_places"])}
           view={
@@ -190,7 +192,7 @@ export function EventEditor({ event, names }: { event: AdminEventDetail; names: 
                     <p className="mt-1 text-xs">
                       {t.reserved} réservé(s){t.max_places ? ` / ${t.max_places}` : ""}
                     </p>
-                    {t.benefits.length > 0 && <p className="mt-1 text-xs">✓ {t.benefits.join(" · ")}</p>}
+                    {t.benefits.length > 0 && <p className="mt-1 text-xs">{t.benefits.join(" · ")}</p>}
                   </div>
                 ))}
               </div>
@@ -201,18 +203,23 @@ export function EventEditor({ event, names }: { event: AdminEventDetail; names: 
       )}
 
       <EditableSection
-        title="Affiche"
-        icon="🖼️"
+        title={event.requires_reservation ? "Affiche et billet" : "Affiche"}
+        icon={<ImageIcon className="size-5" />}
         onCancel={reset}
-        onSave={saveSection(["poster_url"])}
+        onSave={saveSection(["poster_url", "poster_color", "billet_theme"])}
         view={
-          event.poster_url ? (
-            <div className="aspect-[4/5] w-40 overflow-hidden rounded-2xl opacity-80 grayscale-[35%]">
-              <EventPoster src={event.poster_url} title={event.title} />
-            </div>
-          ) : (
-            <p className="italic">Aucune affiche</p>
-          )
+          <div className="space-y-3">
+            {event.poster_url ? (
+              <div className="aspect-[4/5] w-40 overflow-hidden rounded-2xl opacity-80 grayscale-[35%]">
+                <EventPoster src={event.poster_url} title={event.title} />
+              </div>
+            ) : (
+              <p className="italic">Aucune affiche</p>
+            )}
+            {event.requires_reservation && (
+              <ReadRow label="Billet">{event.billet_theme === "affiche" ? "Assorti à l'affiche" : "Couleurs NAIGRASE"}</ReadRow>
+            )}
+          </div>
         }
         edit={<PosterEditor draft={draft} patch={patch} />}
       />

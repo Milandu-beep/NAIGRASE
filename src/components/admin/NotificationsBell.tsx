@@ -1,5 +1,6 @@
 "use client";
 
+import { Bell, Flame, Megaphone, ShieldCheck, Ticket, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -16,7 +17,7 @@ interface Notif {
   created_at: string;
 }
 
-const ICON: Record<string, string> = { reservation: "🎟️", complet: "🔥", publication: "📢", admin: "🛡️" };
+const ICON: Record<string, LucideIcon> = { reservation: Ticket, complet: Flame, publication: Megaphone, admin: ShieldCheck };
 const VAPID = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
 
 function urlBase64ToUint8Array(base64: string) {
@@ -167,7 +168,7 @@ export function NotificationsBell({ adminId }: { adminId: string }) {
                   }}
                   className={cn("flex w-full gap-3 rounded-2xl p-3 text-left transition hover:bg-surface", !n.read_at && "bg-brand-50/60")}
                 >
-                  <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-white text-lg shadow-soft">{ICON[n.type] ?? "🔔"}</span>
+                  <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-white text-brand shadow-soft">{(() => { const I = ICON[n.type] ?? Bell; return <I className="size-5" aria-hidden />; })()}</span>
                   <span className="min-w-0">
                     <span className="block text-sm font-semibold text-ink">{n.title}</span>
                     <span className="block text-sm text-ink-soft">{n.body}</span>

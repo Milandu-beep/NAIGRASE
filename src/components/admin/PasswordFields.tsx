@@ -2,6 +2,7 @@
 
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { cn } from "@/lib/utils";
+import { Check, Circle } from "lucide-react";
 
 export function PasswordFields({
   pwd,
@@ -26,7 +27,7 @@ export function PasswordFields({
       <ul className="flex flex-wrap gap-1.5">
         {checks.map((c) => (
           <li key={c.label} className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", c.ok ? "bg-brand text-white" : "bg-surface text-ink-soft")}>
-            {c.ok ? "✓" : "○"} {c.label}
+            {c.ok ? <Check className="inline size-3.5" aria-hidden /> : <Circle className="inline size-3" aria-hidden />} {c.label}
           </li>
         ))}
       </ul>

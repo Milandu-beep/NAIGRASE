@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import type { ActionResult } from "@/lib/types";
+import { Check } from "lucide-react";
 
 /**
  * Bloc d'information « verrouillé » : affiché en grisé tant qu'on n'a pas cliqué sur Modifier.
@@ -62,7 +63,7 @@ export function EditableSection({
             </span>
           )}
           <h2 className={cn("truncate font-display text-base font-bold", editing ? "text-ink" : "text-ink-soft")}>{title}</h2>
-          {flash && <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand">Enregistré ✓</span>}
+          {flash && <span className="rounded-full bg-brand-50 px-2.5 py-1 text-xs font-bold text-brand inline-flex items-center gap-1"><Check className="size-3.5" aria-hidden /> Enregistré</span>}
         </div>
         {!editing && (
           <button

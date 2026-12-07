@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { Check } from "lucide-react";
 
 /** Grande carte cliquable pour remplacer les listes déroulantes / cases à cocher. */
 export function ChoiceCard({
@@ -51,7 +52,7 @@ export function ChoiceCard({
           selected ? "bg-white text-brand" : "bg-surface text-transparent",
         )}
       >
-        ✓
+        <Check className="size-4" aria-hidden />
       </span>
     </button>
   );

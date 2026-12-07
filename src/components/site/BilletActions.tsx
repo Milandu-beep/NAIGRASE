@@ -27,8 +27,8 @@ export function BilletActions({ ticket }: { ticket: Ticket }) {
   const filename = `billet-${ticket.ticket_number}`;
   const ticketUrl = `${siteUrl()}/billet/${ticket.id}`;
   const message =
-    `🎟️ Mon billet NAIGRASE (${ticket.ticket_type_name})\n${ticket.event_title}\n📅 ${formatDateTime(ticket.event_starts_at)}\n` +
-    `📍 ${ticket.event_location}\nN° ${ticket.ticket_number}\n${ticketUrl}`;
+    `Mon billet NAIGRASE (${ticket.ticket_type_name})\n${ticket.event_title}\nDate : ${formatDateTime(ticket.event_starts_at)}\n` +
+    `Lieu : ${ticket.event_location}\nN° ${ticket.ticket_number}\n${ticketUrl}`;
 
   async function run(kind: "png" | "pdf" | "share", fn: () => Promise<void>) {
     setBusy(kind);

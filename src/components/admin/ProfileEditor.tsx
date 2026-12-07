@@ -9,6 +9,7 @@ import { ImageUpload } from "./ImageUpload";
 import { PasswordFields } from "./PasswordFields";
 import { changeMyPassword, updateMyProfile } from "@/lib/actions/team";
 import type { AdminProfile } from "@/lib/admin-data";
+import { LockKeyhole, UserRound } from "lucide-react";
 
 export function ProfileEditor({ me }: { me: AdminProfile }) {
   const router = useRouter();
@@ -21,7 +22,7 @@ export function ProfileEditor({ me }: { me: AdminProfile }) {
     <div className="grid gap-5 lg:grid-cols-2">
       <EditableSection
         title="Photo et prénom"
-        icon="🙂"
+        icon={<UserRound className="size-5" />}
         onCancel={() => {
           setName(me.display_name);
           setAvatar(me.avatar_url);
@@ -50,7 +51,7 @@ export function ProfileEditor({ me }: { me: AdminProfile }) {
                 <span className="mb-1.5 block text-sm font-semibold text-ink">Prénom affiché</span>
                 <Input value={name} onChange={(e) => setName(e.target.value)} autoFocus />
               </label>
-              <p className="text-xs text-ink-soft">Le tableau de bord t&apos;accueillera avec « Bonjour 👋 {name || "…"} ».</p>
+              <p className="text-xs text-ink-soft">Le tableau de bord t&apos;accueillera avec « Bonjour {name || "…"} ».</p>
             </div>
           </div>
         }
@@ -58,7 +59,7 @@ export function ProfileEditor({ me }: { me: AdminProfile }) {
 
       <EditableSection
         title="Mot de passe"
-        icon="🔐"
+        icon={<LockKeyhole className="size-5" />}
         onCancel={() => {
           setPwd("");
           setConfirm("");

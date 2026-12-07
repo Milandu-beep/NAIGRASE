@@ -10,6 +10,7 @@ import { ConfirmButton } from "./ConfirmButton";
 import { deleteFounder, saveFounder, type FounderInput } from "@/lib/actions/admin";
 import { cn } from "@/lib/utils";
 import type { Founder } from "@/lib/types";
+import { Pencil } from "lucide-react";
 
 export function FoundersManager({ founders }: { founders: Founder[] }) {
   const [adding, setAdding] = useState(false);
@@ -78,7 +79,7 @@ function FounderCard({
         <p className="mt-2 line-clamp-3 text-sm text-ink-soft/80">{founder.bio}</p>
         <div className="mt-auto flex gap-2 pt-5">
           <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
-            ✎ Modifier
+            <Pencil className="size-3.5" aria-hidden /> Modifier
           </Button>
           {founder.id && (
             <ConfirmButton

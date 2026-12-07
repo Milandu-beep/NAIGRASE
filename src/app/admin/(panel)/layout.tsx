@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Admin : NAIGRASE", robots: { index: false }, manifest: "/admin.webmanifest" };
+export const metadata = { title: "Admin", robots: { index: false }, manifest: "/admin.webmanifest" };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   if (!isSupabaseConfigured) redirect("/admin/login");

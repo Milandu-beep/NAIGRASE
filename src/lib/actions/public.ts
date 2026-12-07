@@ -1,5 +1,6 @@
 "use server";
 
+import { withBilletTheme } from "@/lib/data";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { pushPendingNotifications } from "@/lib/push";
@@ -45,5 +46,5 @@ export async function createReservation(input: {
 
   revalidatePath("/");
   after(pushPendingNotifications);
-  return { ok: true, data: ticket };
+  return { ok: true, data: await withBilletTheme(supabase, ticket) };
 }

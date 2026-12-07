@@ -5,8 +5,10 @@ import Link from "next/link";
 import { LinkButton } from "@/components/ui/Button";
 import { EventPoster } from "@/components/site/EventPoster";
 import { EventStatusBadges } from "./EventStatusBadges";
-import { categoryEmoji, categoryLabel, cn, formatShortDateTime, isPast } from "@/lib/utils";
+import { categoryLabel, cn, formatShortDateTime, isPast } from "@/lib/utils";
 import type { AdminEvent } from "@/lib/admin-data";
+import { CategoryIcon } from "@/components/ui/CategoryIcon";
+import { CalendarPlus, Plus } from "lucide-react";
 
 type Filter = "upcoming" | "drafts" | "past" | "all";
 
@@ -16,11 +18,11 @@ export function EventsAdminList({ events }: { events: AdminEvent[] }) {
   if (events.length === 0) {
     return (
       <div className="rounded-[2rem] bg-white p-10 text-center shadow-soft">
-        <p className="text-4xl">✨</p>
+        <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-brand-50 text-brand"><CalendarPlus className="size-7" aria-hidden /></span>
         <p className="mt-3 font-display text-xl font-bold text-ink">Aucune activité pour l&apos;instant</p>
         <p className="mt-1 text-ink-soft">Crée ta première nouveauté : ça prend moins d&apos;une minute.</p>
         <LinkButton href="/admin/evenements/nouveau" variant="accent" className="mt-6">
-          + Nouvelle activité
+          <Plus className="size-4" aria-hidden /> Nouvelle activité
         </LinkButton>
       </div>
     );
@@ -76,7 +78,7 @@ export function EventsAdminList({ events }: { events: AdminEvent[] }) {
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <p className="text-xs font-bold text-accent-600">
-                    {categoryEmoji(e.category)} {categoryLabel(e.category)}
+                    <CategoryIcon category={e.category} /> {categoryLabel(e.category)}
                   </p>
                   <p className="mt-0.5 line-clamp-2 font-display font-bold text-ink group-hover:text-brand">{e.title}</p>
                   <p className="text-xs text-ink-soft">{formatShortDateTime(e.starts_at)}</p>

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Poppins } from "next/font/google";
 import "./globals.css";
+import { publicSiteUrl } from "@/lib/utils";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const poppins = Poppins({
@@ -9,16 +10,48 @@ const poppins = Poppins({
   variable: "--font-poppins",
 });
 
+const SITE_URL = publicSiteUrl();
+const TITLE = "NAIGRASE : Naître, Grandir et Servir Ensemble";
+const DESCRIPTION =
+  "NAIGRASE (Naître, Grandir et Servir Ensemble) est une communauté de jeunes à Kinshasa : conférences, ateliers, échanges, moments de prière et concerts. Découvre nos activités et réserve ta place.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
-  title: "NAIGRASE : Naître, Grandir et Servir Ensemble",
-  description:
-    "NAIGRASE est une communauté de jeunes qui ont décidé de ne plus marcher seuls, mais de naître, grandir et servir ensemble.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: TITLE, template: "%s : NAIGRASE" },
+  description: DESCRIPTION,
+  applicationName: "NAIGRASE",
+  keywords: [
+    "NAIGRASE",
+    "Naigrase",
+    "Naître Grandir et Servir Ensemble",
+    "communauté de jeunes",
+    "jeunesse chrétienne",
+    "Kinshasa",
+    "RDC",
+    "conférence",
+    "atelier",
+    "moment de prière",
+    "concert de louange",
+    "réservation billet",
+  ],
+  authors: [{ name: "NAIGRASE" }],
+  creator: "NAIGRASE",
+  publisher: "NAIGRASE",
+  alternates: { canonical: "/" },
   openGraph: {
-    title: "NAIGRASE : Naître, Grandir et Servir Ensemble",
-    description: "Une communauté de jeunes qui naissent, grandissent et servent ensemble.",
-    images: ["/logo.png"],
+    type: "website",
+    locale: "fr_CD",
+    url: "/",
+    siteName: "NAIGRASE",
+    title: TITLE,
+    description: DESCRIPTION,
   },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {

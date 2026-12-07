@@ -44,7 +44,7 @@ export function TeamManager({ team, meId }: { team: AdminProfile[]; meId: string
   }
 
   const shareText = created
-    ? `Bonjour ${created.name} 👋\nTu es maintenant admin NAIGRASE.\n\nConnexion : ${typeof window !== "undefined" ? window.location.origin : ""}/admin\nEmail : ${created.email}\nMot de passe provisoire : ${created.password}\n\nTu devras choisir ton propre mot de passe à la 1re connexion.`
+    ? `Bonjour ${created.name},\nTu es maintenant admin NAIGRASE.\n\nConnexion : ${typeof window !== "undefined" ? window.location.origin : ""}/admin\nEmail : ${created.email}\nMot de passe provisoire : ${created.password}\n\nTu devras choisir ton propre mot de passe à la 1re connexion.`
     : "";
 
   return (

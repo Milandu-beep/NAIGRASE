@@ -7,7 +7,9 @@ import { EventPoster } from "@/components/site/EventPoster";
 import { CategoryPicker, InfoEditor, ParticipationPicker, PosterEditor, PricingEditor } from "./EventEditors";
 import { emptyDraft, inputFromDraft, type EventDraft } from "./event-draft";
 import { saveEvent } from "@/lib/actions/admin";
-import { categoryEmoji, categoryLabel, cn, formatPrice, fromInputDateTime, formatDateTime } from "@/lib/utils";
+import { categoryLabel, cn, formatPrice, fromInputDateTime, formatDateTime } from "@/lib/utils";
+import { CategoryIcon } from "@/components/ui/CategoryIcon";
+import { ArrowRight, Check, DoorOpen, Ticket } from "lucide-react";
 
 type StepId = "type" | "participation" | "billets" | "infos" | "affiche" | "recap";
 
@@ -16,7 +18,7 @@ const STEP_TITLES: Record<StepId, { title: string; subtitle: string }> = {
   participation: { title: "Comment participe-t-on ?", subtitle: "Une activité simple ou avec réservation de billets." },
   billets: { title: "Billets et tarifs", subtitle: "Gratuit ou payant, et les catégories de billets (Standard, VIP, VVIP…)." },
   infos: { title: "Les informations", subtitle: "Le thème, la date, le lieu et une courte description." },
-  affiche: { title: "L'affiche", subtitle: "Ajoute l'affiche de l'activité (facultatif mais recommandé)." },
+  affiche: { title: "L'affiche", subtitle: "Ajoute l'affiche (recommandé) et choisis l'apparence du billet." },
   recap: { title: "Tout est prêt ?", subtitle: "Vérifie, puis publie ou garde en brouillon." },
 };
 
@@ -66,9 +68,9 @@ export function EventWizard() {
   return (
     <div className="mx-auto max-w-3xl pb-28">
       {/* Progression en pastilles */}
-      <ol className="mb-8 flex flex-wrap items-center gap-2">
+      <ol className="-mx-4 mb-8 flex items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
         {steps.map((s, i) => (
-          <li key={s}>
+          <li key={s} className="shrink-0">
             <button
               type="button"
               onClick={() => i < index && setIndex(i)}
@@ -80,7 +82,7 @@ export function EventWizard() {
                 i > index && "bg-white text-ink-soft/60",
               )}
             >
-              {i < index ? "✓ " : `${i + 1}. `}
+              {i < index ? <Check className="inline size-3.5" aria-hidden /> : `${i + 1}.`}{" "}
               {STEP_TITLES[s].title.replace(" ?", "").replace("Les informations", "Infos").replace("Comment participe-t-on", "Participation").replace("Quel type d'activité", "Type").replace("Tout est prêt", "Récap").replace("Billets et tarifs", "Billets").replace("L'affiche", "Affiche")}
             </button>
           </li>
@@ -123,7 +125,7 @@ export function EventWizard() {
       <div className="fixed inset-x-0 bottom-[76px] z-20 px-4 lg:bottom-6 lg:left-72">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 rounded-full bg-white/95 p-2 shadow-lift backdrop-blur">
           <Button variant="ghost" onClick={() => (index === 0 ? router.push("/admin/evenements") : setIndex(index - 1))}>
-            {index === 0 ? "Annuler" : "← Retour"}
+            {index === 0 ? "Annuler" : "Retour"}
           </Button>
           {step === "recap" ? (
             <div className="flex gap-2">
@@ -135,7 +137,7 @@ export function EventWizard() {
               </Button>
             </div>
           ) : (
-            <Button onClick={next}>Continuer →</Button>
+            <Button onClick={next}>Continuer <ArrowRight className="size-4" aria-hidden /></Button>
           )}
         </div>
       </div>
@@ -153,7 +155,7 @@ function Recap({ draft }: { draft: EventDraft }) {
       <div className="space-y-3">
         <div className="rounded-3xl bg-white p-5 shadow-soft">
           <p className="text-sm font-bold text-accent-600">
-            {categoryEmoji(draft.category)} {categoryLabel(draft.category)}
+            <CategoryIcon category={draft.category} /> {categoryLabel(draft.category)}
           </p>
           <p className="mt-1 font-display text-2xl font-bold text-ink">{draft.title}</p>
           <p className="mt-2 text-sm text-ink-soft first-letter:uppercase">{iso ? formatDateTime(iso) : "Date à définir"}</p>
@@ -163,7 +165,7 @@ function Recap({ draft }: { draft: EventDraft }) {
           {draft.requires_reservation ? (
             <>
               <p className="font-semibold text-ink">
-                🎟️ Avec réservation · {draft.is_paid ? "Payant" : "Gratuit"}
+                <Ticket className="inline size-4 align-[-0.15em]" aria-hidden /> Avec réservation · {draft.is_paid ? "Payant" : "Gratuit"}
                 {draft.max_places ? ` · ${draft.max_places} places` : " · places illimitées"}
               </p>
               <ul className="mt-3 flex flex-wrap gap-2">
@@ -184,7 +186,7 @@ function Recap({ draft }: { draft: EventDraft }) {
               </ul>
             </>
           ) : (
-            <p className="font-semibold text-ink">🚪 Activité simple, sans réservation</p>
+            <p className="font-semibold text-ink"><DoorOpen className="inline size-4 align-[-0.15em]" aria-hidden /> Activité simple, sans réservation</p>
           )}
         </div>
       </div>

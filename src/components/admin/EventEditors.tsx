@@ -5,8 +5,13 @@ import { ChoiceCard } from "@/components/ui/ChoiceCard";
 import { Input, Textarea } from "@/components/ui/Field";
 import { Stepper } from "@/components/site/ReservationModal";
 import { ImageUpload } from "./ImageUpload";
-import { CATEGORIES, TICKET_STYLES, TIMEZONE, cn } from "@/lib/utils";
+import { CATEGORIES, TICKET_STYLES, TIMEZONE, cn, fromInputDateTime } from "@/lib/utils";
+import { extractPosterColor } from "@/lib/poster-color";
+import { BilletCard } from "@/components/site/BilletCard";
+import type { Ticket as TicketData } from "@/lib/types";
 import { TIER_PRESETS, newKey, type EventDraft, type TierDraft } from "./event-draft";
+import { CalendarDays, CreditCard, DoorOpen, FileText, Gift, Image as ImageIcon, MapPin, Palette, Plus, Ticket, X } from "lucide-react";
+import { CategoryIcon } from "@/components/ui/CategoryIcon";
 
 type Patch = (p: Partial<EventDraft>) => void;
 
@@ -20,7 +25,7 @@ export function CategoryPicker({ value, onChange }: { value: EventDraft["categor
           key={c.value}
           selected={value === c.value}
           onClick={() => onChange(c.value)}
-          icon={<span aria-hidden>{c.emoji}</span>}
+          icon={<CategoryIcon category={c.value} className="size-6" />}
           title={c.label}
           description={c.hint}
         />
@@ -37,14 +42,14 @@ export function ParticipationPicker({ draft, patch }: { draft: EventDraft; patch
       <ChoiceCard
         selected={!draft.requires_reservation}
         onClick={() => patch({ requires_reservation: false })}
-        icon="🚪"
+        icon={<DoorOpen className="size-6" />}
         title="Activité simple"
         description="On vient librement. Pas de réservation, juste « Voir les détails » sur le site."
       />
       <ChoiceCard
         selected={draft.requires_reservation}
         onClick={() => patch({ requires_reservation: true })}
-        icon="🎟️"
+        icon={<Ticket className="size-6" />}
         title="Avec réservation"
         description="Les visiteurs réservent et reçoivent un billet avec QR code."
         tone="orange"
@@ -73,8 +78,8 @@ export function PricingEditor({ draft, patch }: { draft: EventDraft; patch: Patc
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3">
-        <ChoiceCard selected={!draft.is_paid} onClick={() => patch({ is_paid: false })} icon="🎁" title="Gratuit" description="Billet sans paiement" />
-        <ChoiceCard selected={draft.is_paid} onClick={() => patch({ is_paid: true })} icon="💳" title="Payant" description="Montant en CDF ou USD" tone="orange" />
+        <ChoiceCard selected={!draft.is_paid} onClick={() => patch({ is_paid: false })} icon={<Gift className="size-6" />} title="Gratuit" description="Billet sans paiement" />
+        <ChoiceCard selected={draft.is_paid} onClick={() => patch({ is_paid: true })} icon={<CreditCard className="size-6" />} title="Payant" description="Montant en CDF ou USD" tone="orange" />
       </div>
 
       <div>
@@ -96,10 +101,10 @@ export function PricingEditor({ draft, patch }: { draft: EventDraft; patch: Patc
           ))}
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          {!has("Standard") && <AddChip onClick={() => addTier("standard")}>+ Standard</AddChip>}
-          {!has("VIP") && <AddChip onClick={() => addTier("vip")}>+ VIP</AddChip>}
-          {!has("VVIP") && <AddChip onClick={() => addTier("vvip")}>+ VVIP</AddChip>}
-          <AddChip onClick={() => addTier("autre")}>+ Autre catégorie</AddChip>
+          {!has("Standard") && <AddChip onClick={() => addTier("standard")}><Plus className="size-3.5" aria-hidden /> Standard</AddChip>}
+          {!has("VIP") && <AddChip onClick={() => addTier("vip")}><Plus className="size-3.5" aria-hidden /> VIP</AddChip>}
+          {!has("VVIP") && <AddChip onClick={() => addTier("vvip")}><Plus className="size-3.5" aria-hidden /> VVIP</AddChip>}
+          <AddChip onClick={() => addTier("autre")}><Plus className="size-3.5" aria-hidden /> Autre catégorie</AddChip>
         </div>
       </div>
 
@@ -116,7 +121,7 @@ export function PricingEditor({ draft, patch }: { draft: EventDraft; patch: Patc
 
 function AddChip({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="rounded-full bg-brand-50 px-4 py-2 text-sm font-semibold text-brand transition hover:bg-brand hover:text-white">
+    <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-4 py-2 text-sm font-semibold text-brand transition hover:bg-brand hover:text-white">
       {children}
     </button>
   );
@@ -226,7 +231,7 @@ function TierCard({
               className={cn("rounded-full px-3 py-1.5 text-xs font-semibold", premium ? "bg-white/15" : "bg-brand-50 text-brand")}
               title="Retirer"
             >
-              ✓ {b} <span className="opacity-60">×</span>
+              {b} <X className="inline size-3.5 opacity-60" aria-hidden />
             </button>
           ))}
           <input
@@ -343,16 +348,16 @@ export function InfoEditor({ draft, patch }: { draft: EventDraft; patch: Patch }
       />
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-ink">📅 Date et heure <span className="font-normal text-ink-soft">({TIMEZONE.split("/")[1]})</span></span>
+          <span className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-ink"><CalendarDays className="size-4 text-brand" aria-hidden /> Date et heure <span className="font-normal text-ink-soft">({TIMEZONE.split("/")[1]})</span></span>
           <Input type="datetime-local" value={draft.starts_at} onChange={(e) => patch({ starts_at: e.target.value })} />
         </label>
         <label className="block">
-          <span className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-ink">📍 Lieu</span>
+          <span className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-ink"><MapPin className="size-4 text-brand" aria-hidden /> Lieu</span>
           <Input value={draft.location} onChange={(e) => patch({ location: e.target.value })} placeholder="Commune, salle, adresse…" />
         </label>
       </div>
       <label className="block">
-        <span className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-ink">📝 Description</span>
+        <span className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold text-ink"><FileText className="size-4 text-brand" aria-hidden /> Description</span>
         <Textarea rows={5} value={draft.description} onChange={(e) => patch({ description: e.target.value })} placeholder="Programme, intervenants, infos pratiques…" />
       </label>
     </div>
@@ -360,5 +365,87 @@ export function InfoEditor({ draft, patch }: { draft: EventDraft; patch: Patch }
 }
 
 export function PosterEditor({ draft, patch }: { draft: EventDraft; patch: Patch }) {
-  return <ImageUpload label="" folder="posters" value={draft.poster_url} onChange={(url) => patch({ poster_url: url })} />;
+  const [reading, setReading] = useState(false);
+
+  async function onPoster(url: string | null) {
+    patch(url ? { poster_url: url, poster_color: null } : { poster_url: null, poster_color: null, billet_theme: "naigrase" });
+    if (!url) return;
+    setReading(true);
+    const color = await extractPosterColor(url);
+    setReading(false);
+    patch({ poster_color: color });
+  }
+
+  const tier = draft.tiers[0];
+  const sample: TicketData = {
+    id: "apercu-billet",
+    ticket_number: "NAI-0000",
+    full_name: "Nom du participant",
+    whatsapp: "",
+    places: 1,
+    status: "validated",
+    created_at: new Date(0).toISOString(),
+    event_id: draft.id ?? "apercu",
+    event_title: draft.title || "Titre de l'activité",
+    event_location: draft.location || "Lieu",
+    event_starts_at: draft.starts_at ? fromInputDateTime(draft.starts_at) : new Date(0).toISOString(),
+    event_category: draft.category,
+    ticket_type_name: tier?.name || "Standard",
+    ticket_style: tier?.style ?? "standard",
+    unit_price: draft.is_paid ? tier?.price ?? 0 : 0,
+    currency: tier?.currency ?? "CDF",
+    benefits: tier?.benefits ?? [],
+    poster_url: draft.poster_url,
+    billet_theme: draft.billet_theme,
+    poster_color: draft.poster_color,
+  };
+
+  return (
+    <div className="space-y-6">
+      <ImageUpload label="" folder="posters" value={draft.poster_url} onChange={onPoster} />
+
+      {draft.requires_reservation && (
+        <div>
+          <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink">
+            <Palette className="size-4 text-brand" aria-hidden /> Apparence du billet
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <ChoiceCard
+              selected={draft.billet_theme === "naigrase"}
+              onClick={() => patch({ billet_theme: "naigrase" })}
+              icon={<Ticket className="size-6" />}
+              title="Couleurs NAIGRASE"
+              description="Violet et orange, selon la catégorie : Standard, VIP ou VVIP."
+            />
+            <ChoiceCard
+              selected={draft.billet_theme === "affiche"}
+              onClick={async () => {
+                if (!draft.poster_url) return;
+                patch({ billet_theme: "affiche" });
+                if (!draft.poster_color) {
+                  setReading(true);
+                  const color = await extractPosterColor(draft.poster_url);
+                  setReading(false);
+                  if (color) patch({ poster_color: color });
+                }
+              }}
+              icon={<ImageIcon className="size-6" />}
+              title="Assorti à l'affiche"
+              description={draft.poster_url ? "L'image et la couleur dominante de ton affiche." : "Ajoute d'abord une affiche pour choisir ce thème."}
+              tone="orange"
+              className={cn(!draft.poster_url && "pointer-events-none opacity-50")}
+            />
+          </div>
+          <div className="mt-5">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-ink-soft">
+              Aperçu {reading && "· lecture des couleurs de l'affiche…"}
+            </p>
+            <div className="pointer-events-none max-w-sm select-none">
+              <BilletCard ticket={sample} preview />
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }

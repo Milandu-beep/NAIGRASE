@@ -2,8 +2,10 @@
 
 import { LOGO_SRC } from "@/components/ui/Logo";
 import { QrCode } from "./QrCode";
-import { RESERVATION_STATUS_LABEL, categoryEmoji, categoryLabel, cn, formatDate, formatPrice, formatTime } from "@/lib/utils";
+import { RESERVATION_STATUS_LABEL, categoryLabel, cn, formatDate, formatPrice, formatTime } from "@/lib/utils";
 import type { Ticket, TicketStyle } from "@/lib/types";
+import { CategoryIcon } from "@/components/ui/CategoryIcon";
+import { Check, Star } from "lucide-react";
 
 export function billetElementId(t: Pick<Ticket, "id">) {
   return `billet-${t.id}`;
@@ -45,27 +47,56 @@ const THEME: Record<
   },
 };
 
+/** Thème "affiche" : textes blancs sur la couleur de l'affiche. */
+const POSTER_THEME: (typeof THEME)[TicketStyle] = {
+  body: "",
+  text: "text-white",
+  soft: "text-white/85",
+  label: "text-white/70",
+  badge: "bg-white text-ink",
+  qrPanel: "bg-black/20 backdrop-blur-sm",
+  chip: "bg-white/20 text-white",
+  ring: "ring-1 ring-white/10",
+};
+
 /** Billet NAIGRASE : capturé tel quel pour le téléchargement image / PDF. Design selon Standard / VIP / VVIP. */
-export function BilletCard({ ticket }: { ticket: Ticket }) {
+export function BilletCard({ ticket, preview }: { ticket: Ticket; preview?: boolean }) {
   const style: TicketStyle = ticket.ticket_style ?? "standard";
-  const t = THEME[style];
+  const fromPoster = ticket.billet_theme === "affiche" && Boolean(ticket.poster_url);
+  const color = ticket.poster_color || "#6a1b9a";
+  const t = fromPoster ? POSTER_THEME : THEME[style];
   const price = Number(ticket.unit_price ?? 0);
   const total = price * ticket.places;
-  const premium = style !== "standard";
+  const premium = fromPoster || style !== "standard";
   const notch = "absolute top-[58%] size-7 -translate-y-1/2 rounded-full bg-white";
 
   return (
-    <div id={billetElementId(ticket)} className="bg-white p-1">
-      <div className={cn("relative overflow-hidden rounded-[28px] shadow-lift", t.body, t.ring)}>
+    <div id={preview ? undefined : billetElementId(ticket)} className="bg-white p-1">
+      <div
+        className={cn("relative overflow-hidden rounded-[28px] shadow-lift", t.body, t.ring)}
+        style={fromPoster ? { backgroundColor: color } : undefined}
+      >
+        {/* Thème "affiche" : l'image de l'affiche en fond, fondue dans sa couleur dominante */}
+        {fromPoster && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={ticket.poster_url!} alt="" crossOrigin="anonymous" className="absolute inset-0 h-full w-full scale-110 object-cover blur-[2px]" />
+            <span
+              aria-hidden
+              className="absolute inset-0"
+              style={{ background: `linear-gradient(180deg, ${color}40 0%, ${color}b3 30%, ${color}f2 55%, ${color} 75%)` }}
+            />
+          </>
+        )}
         {/* Décor doux (pas de lignes) */}
-        {premium && (
+        {premium && !fromPoster && (
           <>
             <span aria-hidden className="absolute -right-16 -top-16 size-48 rounded-full bg-white/10" />
             <span aria-hidden className="absolute -bottom-20 -left-10 size-56 rounded-full bg-accent/15" />
           </>
         )}
-        <span aria-hidden className={cn(notch, "-left-3.5", style === "standard" && "ring-1 ring-line")} />
-        <span aria-hidden className={cn(notch, "-right-3.5", style === "standard" && "ring-1 ring-line")} />
+        <span aria-hidden className={cn(notch, "-left-3.5", !premium && "ring-1 ring-line")} />
+        <span aria-hidden className={cn(notch, "-right-3.5", !premium && "ring-1 ring-line")} />
 
         <div className="relative px-6 pb-6 pt-6">
           <div className="flex items-center justify-between gap-3">
@@ -73,14 +104,14 @@ export function BilletCard({ ticket }: { ticket: Ticket }) {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={LOGO_SRC} alt="NAIGRASE" className="h-6 w-auto object-contain" />
             </span>
-            <span className={cn("rounded-full px-3.5 py-1.5 font-display text-xs font-extrabold uppercase tracking-[0.18em]", t.badge)}>
-              {style === "vvip" ? "★ " : ""}
+            <span className={cn("rounded-full px-3.5 py-1.5 font-display text-xs font-extrabold uppercase tracking-[0.18em]", fromPoster && style === "standard" ? "bg-white text-ink" : THEME[style].badge)}>
+              {style === "vvip" ? <Star className="inline size-3.5 fill-current align-[-0.15em]" aria-hidden /> : null}{style === "vvip" ? " " : ""}
               {ticket.ticket_type_name || "Standard"}
             </span>
           </div>
 
           <p className={cn("mt-6 text-xs font-bold uppercase tracking-[0.2em]", t.label)}>
-            {categoryEmoji(ticket.event_category)} {categoryLabel(ticket.event_category)}
+            <CategoryIcon category={ticket.event_category} /> {categoryLabel(ticket.event_category)}
           </p>
           <p className={cn("mt-1.5 font-display text-[26px] font-extrabold leading-tight", premium ? "text-white" : "text-brand")}>
             {ticket.event_title}
@@ -99,7 +130,7 @@ export function BilletCard({ ticket }: { ticket: Ticket }) {
             <ul className="mt-5 flex flex-wrap gap-1.5">
               {ticket.benefits.map((b) => (
                 <li key={b} className={cn("rounded-full px-3 py-1 text-xs font-semibold", t.chip)}>
-                  ✓ {b}
+                  <Check className="inline size-3.5 align-[-0.15em]" aria-hidden /> {b}
                 </li>
               ))}
             </ul>
@@ -112,7 +143,7 @@ export function BilletCard({ ticket }: { ticket: Ticket }) {
           </div>
           <div className="min-w-0">
             <p className={cn("text-[11px] font-bold uppercase tracking-[0.16em]", t.label)}>N° de billet</p>
-            <p className={cn("font-mono text-lg font-bold tracking-[0.1em]", premium ? "text-white" : "text-brand")}>{ticket.ticket_number}</p>
+            <p className={cn("whitespace-nowrap font-mono text-base font-bold tracking-[0.08em] sm:text-lg", premium ? "text-white" : "text-brand")}>{ticket.ticket_number}</p>
             <p className={cn("mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-bold", premium ? "bg-white text-brand" : "bg-white text-brand shadow-soft")}>
               {price > 0 && ticket.status === "pending" ? "Paiement à confirmer" : RESERVATION_STATUS_LABEL[ticket.status]}
             </p>

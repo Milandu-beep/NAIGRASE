@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { StatCard } from "@/components/admin/StatCard";
 import { EventStatusBadges } from "@/components/admin/EventStatusBadges";
 import { LinkButton } from "@/components/ui/Button";
@@ -28,13 +29,13 @@ export default async function DashboardPage() {
           <AdminAvatar name={me?.display_name || "Admin"} url={me?.avatar_url ?? null} className="size-16 shadow-soft transition group-hover:scale-105" />
           <div>
             <h1 className="font-display text-2xl font-bold text-ink sm:text-3xl">
-              Bonjour <span aria-hidden>👋</span> {firstName}
+              Bonjour {firstName}
             </h1>
             <p className="text-ink-soft">Voici ce qui se passe chez NAIGRASE.</p>
           </div>
         </Link>
         <LinkButton href="/admin/evenements/nouveau" variant="accent">
-          + Nouvelle activité
+          <Plus className="size-4" aria-hidden /> Nouvelle activité
         </LinkButton>
       </div>
 

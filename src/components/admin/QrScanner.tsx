@@ -73,7 +73,7 @@ export function QrScanner() {
       const res = await checkInReservation(result.id);
       if (res.ok) {
         setResult({ ...result, status: "used", used_at: new Date().toISOString() });
-        setMessage({ tone: "ok", text: "Entrée validée ✓" });
+        setMessage({ tone: "ok", text: "Entrée validée" });
       } else setMessage({ tone: "error", text: res.error });
     });
   }

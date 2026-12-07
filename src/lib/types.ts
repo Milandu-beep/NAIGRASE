@@ -4,6 +4,8 @@ export type Currency = "CDF" | "USD";
 export type EventStatus = "draft" | "published";
 export type EventCategory = "conference" | "atelier" | "echange" | "priere" | "concert" | "autre";
 export type TicketStyle = "standard" | "vip" | "vvip";
+/** Apparence du billet : selon la catégorie (Standard/VIP/VVIP) ou tirée de l'affiche. */
+export type BilletTheme = "naigrase" | "affiche";
 export type ReservationStatus = "pending" | "validated" | "used" | "cancelled";
 
 export interface EventRow {
@@ -19,6 +21,8 @@ export interface EventRow {
   is_paid: boolean;
   requires_reservation: boolean;
   reservations_closed: boolean;
+  billet_theme: BilletTheme;
+  poster_color: string | null;
   created_by: string | null;
   updated_by: string | null;
   created_at: string;
@@ -104,6 +108,10 @@ export interface Ticket {
   unit_price: number;
   currency: Currency;
   benefits: string[];
+  /** Thème (ajouté par l'application, fonction billet_theme). */
+  poster_url?: string | null;
+  billet_theme?: BilletTheme;
+  poster_color?: string | null;
 }
 
 export interface Founder {

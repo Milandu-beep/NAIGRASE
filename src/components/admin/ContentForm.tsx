@@ -6,12 +6,13 @@ import { Input, Textarea } from "@/components/ui/Field";
 import { EditableSection, ReadRow } from "./EditableSection";
 import { saveContent } from "@/lib/actions/admin";
 import type { ContentKey, SiteContent } from "@/lib/types";
+import { Eye, Hand, Phone, Sprout, Target } from "lucide-react";
 
-const texts: { key: ContentKey; label: string; icon: string; rows: number }[] = [
-  { key: "hero_description", label: "Phrase d'accueil", icon: "👋", rows: 3 },
-  { key: "cest_quoi", label: "C'EST QUOI ?", icon: "🌱", rows: 4 },
-  { key: "vision", label: "NOTRE VISION", icon: "👁️", rows: 6 },
-  { key: "mission", label: "NOTRE MISSION", icon: "🎯", rows: 6 },
+const texts: { key: ContentKey; label: string; icon: React.ReactNode; rows: number }[] = [
+  { key: "hero_description", label: "Phrase d'accueil", icon: <Hand className="size-5" />, rows: 3 },
+  { key: "cest_quoi", label: "C'EST QUOI ?", icon: <Sprout className="size-5" />, rows: 4 },
+  { key: "vision", label: "NOTRE VISION", icon: <Eye className="size-5" />, rows: 6 },
+  { key: "mission", label: "NOTRE MISSION", icon: <Target className="size-5" />, rows: 6 },
 ];
 
 const contacts: { key: ContentKey; label: string; placeholder: string; type?: string }[] = [
@@ -60,7 +61,7 @@ export function ContentForm({ content }: { content: SiteContent }) {
 
       <EditableSection
         title="Contact et réseaux sociaux"
-        icon="📞"
+        icon={<Phone className="size-5" />}
         onSave={save(contacts.map((c) => c.key))}
         onCancel={reset(contacts.map((c) => c.key))}
         view={

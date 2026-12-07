@@ -52,7 +52,7 @@ function ReservationFlow({ event, onClose }: { event: PublicEvent; onClose: () =
 
   if (ticket) {
     return (
-      <Modal open onClose={onClose} title="Ton billet est prêt 🎉" className="sm:max-w-md">
+      <Modal open onClose={onClose} title="Ton billet est prêt" className="sm:max-w-md">
         <p className="-mt-2 mb-5 text-sm text-ink-soft">
           {Number(ticket.unit_price) > 0
             ? "Ta réservation est enregistrée. Le paiement sera confirmé par l'équipe NAIGRASE. Garde ce billet : il sera scanné à l'entrée."

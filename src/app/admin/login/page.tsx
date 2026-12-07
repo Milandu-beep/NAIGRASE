@@ -4,7 +4,7 @@ import { Logo } from "@/components/ui/Logo";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
-export const metadata = { title: "Connexion admin : NAIGRASE", robots: { index: false } };
+export const metadata = { title: "Connexion admin", robots: { index: false } };
 
 export const dynamic = "force-dynamic";
 
