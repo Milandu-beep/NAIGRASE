@@ -120,7 +120,7 @@ create index if not exists reservations_event_idx on public.reservations (event_
 -- 8. Triggers
 -- ---------------------------------------------------------------------
 create or replace function public.touch_updated_at()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = public as $$
 begin
   new.updated_at := now();
   return new;
@@ -356,6 +356,7 @@ grant execute on function public.get_published_events() to anon, authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
 revoke all on function public.event_reserved_places(uuid) from public, anon;
 grant execute on function public.event_reserved_places(uuid) to authenticated;
+revoke all on function public.create_default_ticket_type() from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------
 -- 12. Storage : bucket public "media" (affiches + photos des fondateurs)
